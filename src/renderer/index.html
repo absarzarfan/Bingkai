@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data: blob:; media-src 'self' file: http://127.0.0.1:*; style-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' file: data: blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingkai</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Menu">
+    <div class="brand"><img src="logo.svg" alt="" width="34" height="34"></div>
+    <button class="rail-btn is-active" data-view="viewer"><span data-icon="image"></span><span data-i18n="nav.viewer"></span></button>
+    <button class="rail-btn" data-view="optimize"><span data-icon="zap"></span><span data-i18n="nav.optimize"></span><span class="badge" id="optBadge" hidden></span></button>
+    <button class="rail-btn" data-view="convert"><span data-icon="repeat"></span><span data-i18n="nav.convert"></span><span class="badge" id="queueBadge" hidden></span></button>
+    <button class="rail-btn" data-view="pdf"><span data-icon="file"></span><span data-i18n="nav.pdf"></span></button>
+    <button class="rail-btn" data-view="archive"><span data-icon="archive"></span><span data-i18n="nav.archive"></span></button>
+    <button class="rail-btn" data-view="watch"><span data-icon="eye"></span><span data-i18n="nav.watch"></span><span class="dot" id="watchDot" hidden></span></button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" data-view="settings"><span data-icon="settings"></span><span data-i18n="nav.settings"></span></button>
+  </nav>
+
+  <main class="main">
+    <!-- ================= VIEWER ================= -->
+    <section class="view is-active" id="view-viewer">
+      <div class="empty" id="viewerEmpty">
+        <div class="drop-card">
+          <span class="drop-icon" data-icon="upload"></span>
+          <h1 data-i18n="viewer.emptyTitle"></h1>
+          <p data-i18n="viewer.emptyDesc"></p>
+          <button class="btn btn-primary" id="btnOpen"><span data-icon="folder"></span><span data-i18n="viewer.open"></span></button>
+          <p class="hint" data-i18n="viewer.formats"></p>
+        </div>
+      </div>
+
+      <div class="viewer" id="viewerStage" hidden>
+        <header class="toolbar">
+          <div class="file-title">
+            <span class="chip" id="vKind"></span>
+            <strong id="vName"></strong>
+            <span class="muted" id="vIndex"></span>
+          </div>
+          <div class="tools">
+            <div class="tool-group" id="imageTools">
+              <button class="icon-btn" id="btnZoomOut" data-tip="viewer.zoomOut"><span data-icon="minus"></span></button>
+              <button class="zoom-label" id="btnZoomReset" data-tip="viewer.fit">100%</button>
+              <button class="icon-btn" id="btnZoomIn" data-tip="viewer.zoomIn"><span data-icon="plus"></span></button>
+              <button class="icon-btn" id="btnRotL" data-tip="viewer.rotateL"><span data-icon="rotateL"></span></button>
+              <button class="icon-btn" id="btnRotR" data-tip="viewer.rotateR"><span data-icon="rotateR"></span></button>
+            </div>
+            <button class="icon-btn" id="btnInfo" data-tip="viewer.info"><span data-icon="info"></span></button>
+            <button class="icon-btn" id="btnReveal" data-tip="viewer.reveal"><span data-icon="folder"></span></button>
+            <button class="icon-btn" id="btnOpen2" data-tip="viewer.open"><span data-icon="upload"></span></button>
+            <button class="btn btn-secondary btn-sm" id="btnToOptimize"><span data-icon="zap"></span><span data-i18n="viewer.optimizeThis"></span></button>
+            <button class="btn btn-primary btn-sm" id="btnToConvert"><span data-icon="repeat"></span><span data-i18n="viewer.convertThis"></span></button>
+          </div>
+        </header>
+
+        <div class="stage-wrap">
+          <div class="stage" id="stage">
+            <img id="vImage" alt="" draggable="false" hidden>
+            <video id="vVideo" hidden></video>
+            <div class="loader" id="vLoader" hidden><div class="spinner"></div><span id="vLoaderText"></span></div>
+            <div class="stage-error" id="vError" hidden></div>
+            <button class="nav-arrow left" id="btnPrev" data-tip="viewer.prev"><span data-icon="chevL"></span></button>
+            <button class="nav-arrow right" id="btnNext" data-tip="viewer.next"><span data-icon="chevR"></span></button>
+          </div>
+
+          <aside class="info-panel" id="infoPanel" hidden>
+            <h2 data-i18n="viewer.info"></h2>
+            <dl id="infoList"></dl>
+          </aside>
+        </div>
+
+        <div class="player" id="player" hidden>
+          <button class="icon-btn" id="pPlay"><span data-icon="play"></span></button>
+          <span class="time" id="pCur">0:00</span>
+          <input type="range" id="pSeek" min="0" max="1000" value="0" aria-label="Seek">
+          <span class="time" id="pDur">0:00</span>
+          <button class="icon-btn" id="pMute"><span data-icon="volume"></span></button>
+          <input type="range" id="pVol" min="0" max="100" value="100" class="vol" aria-label="Volume">
+          <span class="chip chip-warn" id="pCompat" hidden data-i18n="viewer.compat"></span>
+          <button class="icon-btn" id="pFull" data-tip="viewer.fullscreen"><span data-icon="maximize"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= OPTIMASI ================= -->
+    <section class="view" id="view-optimize">
+      <div class="convert">
+        <div class="queue-col">
+          <header class="page-head">
+            <div><h1 data-i18n="opt.title"></h1><p class="muted" data-i18n="opt.subtitle"></p></div>
+            <div class="head-actions">
+              <button class="btn btn-ghost" id="btnOptCsv" disabled><span data-icon="download"></span><span data-i18n="opt.exportCsv"></span></button>
+              <button class="btn btn-ghost" id="btnOptClear"><span data-icon="trash"></span><span data-i18n="common.clear"></span></button>
+              <button class="btn btn-secondary" id="btnOptAdd"><span data-icon="plus"></span><span data-i18n="common.add"></span></button>
+            </div>
+          </header>
+          <div class="summary" id="optSummary" hidden>
+            <div><span class="k" data-i18n="opt.sumFiles"></span><strong id="sumFiles">0</strong></div>
+            <div><span class="k" data-i18n="opt.sumBefore"></span><strong id="sumBefore">0</strong></div>
+            <div><span class="k" data-i18n="opt.sumAfter"></span><strong id="sumAfter">0</strong></div>
+            <div class="hl"><span class="k" data-i18n="opt.sumSaved"></span><strong id="sumSaved">0%</strong></div>
+          </div>
+          <div class="queue-empty" id="optEmpty">
+            <span class="drop-icon" data-icon="zap"></span>
+            <h2 data-i18n="opt.emptyTitle"></h2>
+            <p data-i18n="opt.emptyDesc"></p>
+            <button class="btn btn-primary" id="btnOptAdd2"><span data-icon="plus"></span><span data-i18n="common.add"></span></button>
+          </div>
+          <ul class="queue" id="optQueue" hidden></ul>
+        </div>
+
+        <aside class="options">
+          <div class="opt-block">
+            <label class="field-label" for="optPreset" data-i18n="opt.preset"></label>
+            <div class="inline">
+              <select id="optPreset"></select>
+              <button class="icon-btn" id="btnPresetSave" data-tip="opt.savePreset"><span data-icon="save"></span></button>
+              <button class="icon-btn" id="btnPresetDel" data-tip="opt.deletePreset"><span data-icon="trash"></span></button>
+            </div>
+          </div>
+
+          <div class="opt-block">
+            <h2><span data-icon="image"></span><span data-i18n="opt.photo"></span><span class="count" id="optImgCount">0</span></h2>
+            <label class="field-label" data-i18n="opt.level"></label>
+            <div class="chips" id="optLevel" role="radiogroup"></div>
+            <p class="hint-line" id="optLevelDesc"></p>
+            <label class="field-label" for="optRsMode" data-i18n="opt.resize"></label>
+            <div class="row2">
+              <select id="optRsMode">
+                <option value="none" data-i18n="opt.rsNone"></option>
+                <option value="percent" data-i18n="opt.rsPercent"></option>
+                <option value="max" data-i18n="opt.rsMax"></option>
+              </select>
+              <input type="number" id="optRsValue" min="1" max="20000" step="1" data-i18n-ph="opt.rsValue">
+            </div>
+            <div class="row2">
+              <div><label class="field-label" for="optMeta" data-i18n="opt.metadata"></label>
+                <select id="optMeta"><option value="keep" data-i18n="opt.mdKeep"></option><option value="remove" data-i18n="opt.mdRemove"></option></select></div>
+              <div><label class="field-label" for="optProg" data-i18n="opt.progressive"></label>
+                <select id="optProg"><option value="auto" data-i18n="opt.pgAuto"></option><option value="never" data-i18n="opt.pgNever"></option><option value="always" data-i18n="opt.pgAlways"></option></select></div>
+            </div>
+            <label class="check"><input type="checkbox" id="optSkip"><span data-i18n="opt.skip"></span></label>
+          </div>
+
+          <div class="opt-block">
+            <h2><span data-icon="film"></span><span data-i18n="opt.video"></span><span class="count" id="optVidCount">0</span></h2>
+            <label class="field-label" for="optVidCodec" data-i18n="opt.codec"></label>
+            <select id="optVidCodec"><option value="h264" data-i18n="opt.h264"></option><option value="h265" data-i18n="opt.h265"></option></select>
+            <div class="row2">
+              <div><label class="field-label" for="optVidQuality" data-i18n="common.quality"></label>
+                <select id="optVidQuality"><option value="high" data-i18n="opt.qHigh"></option><option value="balanced" data-i18n="opt.qBalanced"></option><option value="small" data-i18n="opt.qSmall"></option></select></div>
+              <div><label class="field-label" for="optVidHeight" data-i18n="opt.resolution"></label>
+                <select id="optVidHeight"><option value="0" data-i18n="common.original"></option><option value="2160">4K</option><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></div>
+            </div>
+          </div>
+
+          <div class="opt-block">
+            <h2><span data-icon="folder"></span><span data-i18n="common.output"></span></h2>
+            <div class="out-row">
+              <span class="out-path" id="optOutPath"></span>
+              <button class="btn btn-ghost btn-sm" id="optOutPick" data-i18n="common.choose"></button>
+              <button class="icon-btn" id="optOutReset" data-tip="common.sameFolder" hidden><span data-icon="x"></span></button>
+            </div>
+            <label class="field-label" for="optSuffix" data-i18n="opt.suffix"></label>
+            <input type="text" id="optSuffix" maxlength="24" spellcheck="false">
+          </div>
+
+          <div class="run">
+            <div class="overall" id="optOverall" hidden><div class="bar"><i id="optOverallBar"></i></div><span id="optOverallText"></span></div>
+            <button class="btn btn-primary btn-lg" id="btnOptRun" disabled><span data-icon="play"></span><span id="btnOptRunText"></span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= CONVERTER ================= -->
+    <section class="view" id="view-convert">
+      <div class="convert">
+        <div class="queue-col">
+          <header class="page-head">
+            <div>
+              <h1 data-i18n="convert.title"></h1>
+              <p class="muted" data-i18n="convert.subtitle"></p>
+            </div>
+            <div class="head-actions">
+              <button class="btn btn-ghost" id="btnClear"><span data-icon="trash"></span><span data-i18n="convert.clear"></span></button>
+              <button class="btn btn-secondary" id="btnAdd"><span data-icon="plus"></span><span data-i18n="convert.add"></span></button>
+            </div>
+          </header>
+
+          <div class="queue-empty" id="queueEmpty">
+            <span class="drop-icon" data-icon="upload"></span>
+            <h2 data-i18n="convert.emptyTitle"></h2>
+            <p data-i18n="convert.emptyDesc"></p>
+            <button class="btn btn-primary" id="btnAdd2"><span data-icon="plus"></span><span data-i18n="convert.add"></span></button>
+          </div>
+          <ul class="queue" id="queue" hidden></ul>
+        </div>
+
+        <aside class="options">
+          <div class="opt-block" id="optImage">
+            <h2><span data-icon="image"></span><span data-i18n="convert.photo"></span><span class="count" id="imgCount">0</span></h2>
+            <label class="field-label" data-i18n="convert.target"></label>
+            <div class="chips" id="imgFormats" role="radiogroup"></div>
+            <label class="field-label" for="imgQuality"><span data-i18n="convert.quality"></span><output id="imgQualityOut">90</output></label>
+            <input type="range" id="imgQuality" min="30" max="100" value="90">
+            <label class="field-label" for="imgSize" data-i18n="convert.resize"></label>
+            <select id="imgSize">
+              <option value="0" data-i18n="convert.original"></option>
+              <option value="3840">3840 px</option><option value="2560">2560 px</option>
+              <option value="1920">1920 px</option><option value="1280">1280 px</option><option value="800">800 px</option>
+            </select>
+          </div>
+
+          <div class="opt-block" id="optVideo">
+            <h2><span data-icon="film"></span><span data-i18n="convert.video"></span><span class="count" id="vidCount">0</span></h2>
+            <label class="field-label" data-i18n="convert.target"></label>
+            <div class="chips" id="vidFormats" role="radiogroup"></div>
+            <label class="field-label" data-i18n="convert.audioOnly"></label>
+            <div class="chips" id="audFormats" role="radiogroup"></div>
+            <div class="row2">
+              <div>
+                <label class="field-label" for="vidQuality" data-i18n="convert.quality"></label>
+                <select id="vidQuality">
+                  <option value="high" data-i18n="convert.qHigh"></option>
+                  <option value="balanced" selected data-i18n="convert.qBalanced"></option>
+                  <option value="small" data-i18n="convert.qSmall"></option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="vidHeight" data-i18n="convert.resolution"></label>
+                <select id="vidHeight">
+                  <option value="0" data-i18n="convert.original"></option>
+                  <option value="2160">4K (2160p)</option><option value="1080">1080p</option>
+                  <option value="720">720p</option><option value="480">480p</option><option value="360">360p</option>
+                </select>
+              </div>
+            </div>
+            <label class="field-label" for="vidCodec" data-i18n="convert.codec"></label>
+            <select id="vidCodec">
+              <option value="h264" data-i18n="convert.h264"></option>
+              <option value="h265" data-i18n="convert.h265"></option>
+            </select>
+          </div>
+
+          <div class="opt-block">
+            <h2><span data-icon="folder"></span><span data-i18n="convert.output"></span></h2>
+            <div class="out-row">
+              <span class="out-path" id="outPath"></span>
+              <button class="btn btn-ghost btn-sm" id="btnOutPick" data-i18n="convert.choose"></button>
+              <button class="icon-btn" id="btnOutReset" data-tip="convert.sameFolder" hidden><span data-icon="x"></span></button>
+            </div>
+          </div>
+
+          <div class="run">
+            <div class="overall" id="overall" hidden>
+              <div class="bar"><i id="overallBar"></i></div>
+              <span id="overallText"></span>
+            </div>
+            <button class="btn btn-primary btn-lg" id="btnRun" disabled><span data-icon="play"></span><span id="btnRunText"></span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= PDF ================= -->
+    <section class="view" id="view-pdf">
+      <div class="convert">
+        <div class="queue-col">
+          <header class="page-head">
+            <div><h1 data-i18n="pdf.title"></h1><p class="muted" data-i18n="pdf.subtitle"></p></div>
+            <div class="head-actions">
+              <button class="btn btn-ghost" id="btnPdfClear"><span data-icon="trash"></span><span data-i18n="common.clear"></span></button>
+              <button class="btn btn-secondary" id="btnPdfAdd"><span data-icon="plus"></span><span data-i18n="common.add"></span></button>
+            </div>
+          </header>
+          <div class="tool-grid" id="pdfTools" role="radiogroup"></div>
+          <div class="queue-empty" id="pdfEmpty">
+            <span class="drop-icon" data-icon="file"></span>
+            <h2 data-i18n="pdf.emptyTitle"></h2>
+            <p id="pdfEmptyDesc"></p>
+            <button class="btn btn-primary" id="btnPdfAdd2"><span data-icon="plus"></span><span data-i18n="common.add"></span></button>
+          </div>
+          <ul class="queue" id="pdfList" hidden></ul>
+        </div>
+        <aside class="options">
+          <div class="opt-block"><h2 id="pdfToolTitle"></h2><p class="hint-line" id="pdfToolDesc"></p><div id="pdfOptions"></div></div>
+          <div class="opt-block">
+            <h2><span data-icon="folder"></span><span data-i18n="common.output"></span></h2>
+            <div class="out-row">
+              <span class="out-path" id="pdfOutPath"></span>
+              <button class="btn btn-ghost btn-sm" id="pdfOutPick" data-i18n="common.choose"></button>
+              <button class="icon-btn" id="pdfOutReset" data-tip="common.sameFolder" hidden><span data-icon="x"></span></button>
+            </div>
+          </div>
+          <div class="run">
+            <div class="overall" id="pdfResult" hidden></div>
+            <button class="btn btn-primary btn-lg" id="btnPdfRun" disabled><span data-icon="play"></span><span data-i18n="pdf.run"></span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= ARSIP ================= -->
+    <section class="view" id="view-archive">
+      <div class="convert">
+        <div class="queue-col">
+          <header class="page-head">
+            <div><h1 data-i18n="arc.title"></h1><p class="muted" data-i18n="arc.subtitle"></p></div>
+            <div class="head-actions">
+              <button class="btn btn-ghost" id="btnArcClear"><span data-icon="trash"></span><span data-i18n="common.clear"></span></button>
+              <button class="btn btn-secondary" id="btnArcAddFolder"><span data-icon="folder"></span><span data-i18n="arc.addFolder"></span></button>
+              <button class="btn btn-secondary" id="btnArcAdd"><span data-icon="plus"></span><span data-i18n="arc.addFiles"></span></button>
+            </div>
+          </header>
+          <div class="chips seg" id="arcMode" role="radiogroup"></div>
+          <div class="queue-empty" id="arcEmpty">
+            <span class="drop-icon" data-icon="archive"></span>
+            <h2 data-i18n="arc.emptyTitle"></h2>
+            <p id="arcEmptyDesc"></p>
+            <button class="btn btn-primary" id="btnArcAdd2"><span data-icon="plus"></span><span data-i18n="arc.addFiles"></span></button>
+          </div>
+          <ul class="queue" id="arcList" hidden></ul>
+        </div>
+        <aside class="options">
+          <div class="opt-block" id="arcCompressOpts">
+            <h2><span data-icon="archive"></span><span data-i18n="arc.compress"></span></h2>
+            <label class="field-label" data-i18n="arc.block"></label>
+            <div class="chips" id="arcBlock" role="radiogroup"></div>
+            <label class="check"><input type="checkbox" id="arcChecksum"><span data-i18n="arc.checksum"></span></label>
+            <p class="hint-line" data-i18n="arc.hintTar"></p>
+            <p class="hint-line" data-i18n="arc.hc"></p>
+          </div>
+          <div class="opt-block">
+            <h2><span data-icon="folder"></span><span data-i18n="common.output"></span></h2>
+            <div class="out-row">
+              <span class="out-path" id="arcOutPath"></span>
+              <button class="btn btn-ghost btn-sm" id="arcOutPick" data-i18n="common.choose"></button>
+              <button class="icon-btn" id="arcOutReset" data-tip="common.sameFolder" hidden><span data-icon="x"></span></button>
+            </div>
+          </div>
+          <div class="run">
+            <div class="overall" id="arcOverall" hidden><div class="bar"><i id="arcOverallBar"></i></div><span id="arcOverallText"></span></div>
+            <button class="btn btn-primary btn-lg" id="btnArcRun" disabled><span data-icon="play"></span><span id="btnArcRunText"></span></button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ================= OTOMASI ================= -->
+    <section class="view" id="view-watch">
+      <div class="watch">
+        <header class="page-head">
+          <div><h1 data-i18n="watch.title"></h1><p class="muted" data-i18n="watch.subtitle"></p></div>
+          <div class="head-actions"><button class="btn btn-primary" id="btnWatchAdd"><span data-icon="plus"></span><span data-i18n="watch.add"></span></button></div>
+        </header>
+        <div class="queue-empty compact" id="watchEmpty">
+          <span class="drop-icon" data-icon="eye"></span>
+          <h2 data-i18n="watch.emptyTitle"></h2>
+          <p data-i18n="watch.emptyDesc"></p>
+        </div>
+        <div class="rules" id="watchRules"></div>
+        <h2 class="section-title" data-i18n="watch.activity"></h2>
+        <ul class="queue log" id="watchLog"></ul>
+        <p class="muted" id="watchLogEmpty" data-i18n="watch.noActivity"></p>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS ================= -->
+    <section class="view" id="view-settings">
+      <div class="settings">
+        <header class="page-head"><div><h1 data-i18n="settings.title"></h1></div></header>
+        <div class="set-card">
+          <div><h2 data-i18n="settings.language"></h2><p class="muted" data-i18n="settings.languageDesc"></p></div>
+          <div class="chips" id="langChips" role="radiogroup">
+            <button class="chip-btn" role="radio" data-lang="id">Bahasa Indonesia</button>
+            <button class="chip-btn" role="radio" data-lang="en">English</button>
+          </div>
+        </div>
+        <div class="set-card">
+          <div><h2 data-i18n="settings.theme"></h2><p class="muted" data-i18n="settings.themeDesc"></p></div>
+          <div class="chips" id="themeChips" role="radiogroup">
+            <button class="chip-btn" role="radio" data-theme-opt="dark" data-i18n="settings.dark"></button>
+            <button class="chip-btn" role="radio" data-theme-opt="light" data-i18n="settings.light"></button>
+          </div>
+        </div>
+        <div class="set-card col">
+          <h2 data-i18n="settings.supported"></h2>
+          <p class="muted"><strong data-i18n="settings.openable"></strong> <span id="supIn"></span></p>
+          <p class="muted"><strong data-i18n="settings.convertible"></strong> <span id="supOut"></span></p>
+        </div>
+        <div class="set-card col">
+          <h2 data-i18n="settings.shortcuts"></h2>
+          <ul class="keys">
+            <li><kbd>←</kbd><kbd>→</kbd><span data-i18n="keys.nav"></span></li>
+            <li><kbd>Ctrl</kbd><kbd>O</kbd><span data-i18n="keys.open"></span></li>
+            <li><kbd>+</kbd><kbd>−</kbd><kbd>0</kbd><span data-i18n="keys.zoom"></span></li>
+            <li><kbd>R</kbd><span data-i18n="keys.rotate"></span></li>
+            <li><kbd>Space</kbd><span data-i18n="keys.play"></span></li>
+            <li><kbd>I</kbd><span data-i18n="keys.info"></span></li>
+          </ul>
+        </div>
+        <p class="muted about">Bingkai <span id="appVersion"></span> · FFmpeg · libheif · sharp</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="cmp" id="cmpOverlay" hidden>
+  <div class="cmp-bar"><strong id="cmpTitle"></strong><span class="muted" id="cmpInfo"></span><button class="btn btn-secondary btn-sm" id="cmpClose" data-i18n="opt.close"></button></div>
+  <div class="cmp-stage" id="cmpStage">
+    <img id="cmpAfter" alt=""><div class="cmp-clip" id="cmpClip"><img id="cmpBefore" alt=""></div>
+    <div class="cmp-handle" id="cmpHandle"></div>
+    <span class="cmp-tag l" data-i18n="opt.before"></span><span class="cmp-tag r" data-i18n="opt.after"></span>
+  </div>
+  <input type="range" id="cmpRange" min="0" max="100" value="50" aria-label="Compare">
+</div>
+<div class="drop-overlay" id="dropOverlay" hidden><div><span data-icon="upload"></span><p id="dropText"></p></div></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="i18n.js" defer></script>
+<script src="common.js" defer></script>
+<script src="app.js" defer></script>
+<script src="optimize.js" defer></script>
+<script src="pdf.js" defer></script>
+<script src="archive.js" defer></script>
+<script src="watch.js" defer></script>
+</body>
+</html>

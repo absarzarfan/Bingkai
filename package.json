@@ -1,0 +1,111 @@
+{
+  "name": "bingkai",
+  "productName": "Bingkai",
+  "version": "2.0.0",
+  "description": "Bingkai: penampil, optimizer, konverter foto/video, alat PDF, dan arsip LZ4 untuk Windows.",
+  "main": "src/main.js",
+  "author": "Software Team",
+  "license": "MIT",
+  "scripts": {
+    "postinstall": "node scripts/vendor.js",
+    "start": "electron .",
+    "test": "node --test \"test/*.test.js\"",
+    "dist": "electron-builder --win nsis portable",
+    "dist:dir": "electron-builder --win dir"
+  },
+  "dependencies": {
+    "chokidar": "^6.0.0",
+    "ffmpeg-static": "^5.3.0",
+    "heic-decode": "^2.1.0",
+    "lz4js": "^0.2.0",
+    "pdf-lib": "^1.17.1",
+    "pdfjs-dist": "^6.5.438",
+    "sharp": "^0.35.5",
+    "tar": "^7.5.23"
+  },
+  "devDependencies": {
+    "electron": "^45.3.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.ieg.bingkai",
+    "productName": "Bingkai",
+    "asar": false,
+    "files": [
+      "src/**/*",
+      "package.json",
+      "!src/renderer/vendor/**/*.map",
+      "LICENSE"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "shortcutName": "Bingkai",
+      "artifactName": "Bingkai-Setup-${version}.exe"
+    },
+    "fileAssociations": [
+      {
+        "ext": [
+          "heic",
+          "heif"
+        ],
+        "name": "HEIC Image",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "jpg",
+          "jpeg",
+          "png",
+          "webp",
+          "avif",
+          "tif",
+          "tiff",
+          "bmp",
+          "gif"
+        ],
+        "name": "Image",
+        "role": "Viewer"
+      },
+      {
+        "ext": [
+          "mp4",
+          "mkv",
+          "mov",
+          "webm",
+          "avi",
+          "m4v",
+          "wmv",
+          "flv",
+          "ts",
+          "3gp"
+        ],
+        "name": "Video",
+        "role": "Viewer"
+      }
+    ],
+    "portable": {
+      "artifactName": "Bingkai-${version}-portable.exe"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/USERNAME/bingkai.git"
+  },
+  "homepage": "https://github.com/USERNAME/bingkai#readme",
+  "engines": {
+    "node": ">=22.22"
+  }
+}
