@@ -3,7 +3,7 @@
 ## JPEGmini (acuan perilaku, bukan kode)
 | Fitur | Status di Bingkai |
 |---|---|
-| Kompres foto tanpa kehilangan tampilan | Ada: cari kualitas JPEG terendah yang memenuhi target SSIM (Best/High/Medium) |
+| Kompres foto tanpa kehilangan tampilan | Ada: cari kualitas JPEG terendah yang memenuhi ambang metrik luma+kroma, dikalibrasi ke SSIMULACRA2 |
 | Resize (sisi terpanjang / persen) | Ada |
 | Hapus/pertahankan metadata | Ada |
 | JPEG progresif | Ada |
@@ -22,7 +22,7 @@
 | Block independent (-BI) | Ada (encoder); decoder juga mendukung dependent |
 | Content checksum xxh32 | Ada |
 | Skippable frame, concatenated frame | Decoder mendukung |
-| Level HC (-9 .. -12) | Belum: butuh kompilasi lz4 C ke WASM |
+| Level HC (-3 .. -12) | Ada: lz4.c + lz4hc.c dikompilasi ke WASM (`native/`) |
 | Multi-thread, dictionary | Belum |
 
 ## openpdf (MIT)
@@ -30,5 +30,5 @@
 |---|---|
 | Merge, Split, Extract/Hapus/Putar halaman | Ada (pdf-lib) |
 | Gambar -> PDF, PDF -> JPG/PNG | Ada |
-| Kompres PDF | Ada (rekompres gambar DCT + object stream); tanpa Ghostscript |
+| Kompres PDF | Ada: gambar JPEG/Flate, downsample, dedupe, deflate ulang, buang objek tak terpakai; Ghostscript opsional bila terpasang |
 | Konversi Office, OCR, tanda tangan | Belum |

@@ -6,6 +6,7 @@ const path = require('path');
 const sharp = require('sharp');
 const { PDFDocument, PDFName, PDFRawStream, PDFNumber, degrees } = require('pdf-lib');
 const { optimizeImage, outputName } = require('./optimizer');
+const pdfcompress = require('./pdfcompress');
 
 const load = async (file) => PDFDocument.load(await fs.promises.readFile(file), { ignoreEncryption: false, updateMetadata: false });
 const baseOf = (f) => path.basename(f, path.extname(f));
@@ -99,52 +100,14 @@ async function imagesToPdf(files, { outDir, pageSize = 'fit', margin = 0, qualit
   return { outputs: [await save(doc, uniq(outDir, 'gambar', 'pdf'))], pages: doc.getPageCount() };
 }
 
-// Kompres PDF: rekompres gambar JPEG (DCTDecode) di dalamnya + object streams.
-const LEVELS = { high: { q: 'best', max: 0 }, balanced: { q: 'high', max: 2400 }, small: { q: 'medium', max: 1600 } };
-async function compressPdf(file, { outDir, level = 'balanced' }) {
-  const cfg = LEVELS[level] || LEVELS.balanced;
-  const sizeIn = (await fs.promises.stat(file)).size;
-  const doc = await load(file);
-  let touched = 0;
-  const tmpIn = (i) => path.join(require('os').tmpdir(), `bingkai-pdf-${process.pid}-${i}.jpg`);
-  let i = 0;
-  for (const [, obj] of doc.context.enumerateIndirectObjects()) {
-    if (!(obj instanceof PDFRawStream)) continue;
-    const d = obj.dict;
-    if (d.get(PDFName.of('Subtype')) !== PDFName.of('Image')) continue;
-    if (d.get(PDFName.of('Filter')) !== PDFName.of('DCTDecode')) continue;
-    if (d.get(PDFName.of('SMask')) || d.get(PDFName.of('Mask'))) continue; // lewati gambar bertopeng
-    const cs = d.get(PDFName.of('ColorSpace'));
-    if (cs && cs !== PDFName.of('DeviceRGB') && cs !== PDFName.of('DeviceGray')) continue;
-    if (d.get(PDFName.of('Decode'))) continue;
-    const src = tmpIn(i), dst = tmpIn(`${i}o`);
-    i++;
-    try {
-      await fs.promises.writeFile(src, Buffer.from(obj.contents));
-      const r = await optimizeImage(src, dst, {
-        level: cfg.q, metadata: 'remove', skipCompressed: true,
-        resize: cfg.max ? { mode: 'max', value: cfg.max } : { mode: 'none' },
-      });
-      if (r.skipped || r.sizeOut >= obj.contents.length * 0.95) continue;
-      const buf = await fs.promises.readFile(dst);
-      const info = await sharp(buf).metadata();
-      if (info.channels !== (cs === PDFName.of('DeviceGray') ? 1 : 3)) { // ruang warna berubah: lewati
-        if (!(cs === PDFName.of('DeviceGray') && info.channels === 1)) continue;
-      }
-      obj.contents = buf;
-      d.set(PDFName.of('Length'), PDFNumber.of(buf.length));
-      d.set(PDFName.of('Width'), PDFNumber.of(info.width));
-      d.set(PDFName.of('Height'), PDFNumber.of(info.height));
-      touched++;
-    } catch (_) { /* gambar yang gagal diproses dibiarkan apa adanya */ } finally {
-      await fs.promises.rm(src, { force: true }); await fs.promises.rm(dst, { force: true });
-    }
-  }
-  const bytes = await doc.save({ useObjectStreams: true });
+// Kompres PDF: lihat pdfcompress.js.
+async function compressPdf(file, { outDir, level = 'balanced', ghostscript = false }) {
+  const r = await pdfcompress.compress(file, { level, ghostscript });
   const out = uniq(outDir, `${baseOf(file)}_mini`, 'pdf');
-  if (bytes.length >= sizeIn) { await fs.promises.copyFile(file, out); return { outputs: [out], sizeIn, sizeOut: sizeIn, images: 0, skipped: true }; }
-  await fs.promises.writeFile(out, bytes);
-  return { outputs: [out], sizeIn, sizeOut: bytes.length, images: touched };
+  if (!r.bytes) { await fs.promises.copyFile(file, out); return { outputs: [out], sizeIn: r.sizeIn, sizeOut: r.sizeIn, images: 0, skipped: true, stats: r.stats }; }
+  await fs.promises.writeFile(out, r.bytes);
+  const st = r.stats;
+  return { outputs: [out], sizeIn: r.sizeIn, sizeOut: r.bytes.length, images: st.recompressed + st.converted, stats: st };
 }
 
 async function info(file) {
@@ -152,4 +115,4 @@ async function info(file) {
   return { pages: doc.getPageCount() };
 }
 
-module.exports = { merge, split, pagesOp, imagesToPdf, compressPdf, info, parseRanges };
+module.exports = { engines: () => ({ ghostscript: !!pdfcompress.findGhostscript() }), merge, split, pagesOp, imagesToPdf, compressPdf, info, parseRanges };

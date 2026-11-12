@@ -299,7 +299,7 @@ function registerIpc() {
     const onProgress = (percent) => { if (!e.sender.isDestroyed()) e.sender.send('archive:progress', { id, percent }); };
     try {
       const r = mode === 'compress'
-        ? await archive.compress(paths, { outDir, blockSizeId: options.blockSizeId, checksum: options.checksum !== false, onProgress, signal: ctl.signal })
+        ? await archive.compress(paths, { outDir, blockSizeId: options.blockSizeId, checksum: options.checksum !== false, level: options.level, onProgress, signal: ctl.signal })
         : await archive.decompress(paths[0], { outDir, onProgress, signal: ctl.signal });
       return { ok: true, ...r };
     } catch (err) {
@@ -309,6 +309,7 @@ function registerIpc() {
   ipcMain.handle('archive:cancel', (_e, id) => { const c = abortables.get(id); if (c) c.abort(); return !!c; });
 
   // ----- PDF -----
+  ipcMain.handle('pdf:engines', () => pdftools.engines());
   ipcMain.handle('pdf:info', async (_e, file) => { try { return await pdftools.info(file); } catch (err) { return { error: String(err.message || err) }; } });
   ipcMain.handle('pdf:run', async (_e, { tool, files, outDir, options = {} }) => {
     try {

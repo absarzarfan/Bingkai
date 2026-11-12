@@ -5,10 +5,12 @@ const fs = require('fs');
 const path = require('path');
 const sharp = require('sharp');
 
+// Ambang dikalibrasi terhadap SSIMULACRA2 pada 43 gambar (Kodak 24 + 19 foto lain), ditambah margin 0.003.
+// s2 = skor SSIMULACRA2 yang dituju (85 = sangat tinggi, 78 = tinggi, 70 = baik).
 const LEVELS = {
-  best:   { target: 0.990, label: 'Best' },   // hampir identik secara visual
-  high:   { target: 0.980, label: 'High' },   // kompresi lebih tinggi, masih bagus
-  medium: { target: 0.965, label: 'Medium' }, // file paling kecil
+  best:   { target: 0.985, s2: 85, label: 'Best' },
+  high:   { target: 0.973, s2: 78, label: 'High' },
+  medium: { target: 0.957, s2: 70, label: 'Medium' },
 };
 const Q_MIN = 30, Q_MAX = 97;
 const MAX_PIXELS = 512e6;
@@ -34,13 +36,33 @@ function toLuma(raw, w, h, ch) {
   return out;
 }
 
-// Skor gabungan: rata-rata SSIM dan persentil ke-5 (area terburuk) supaya detail halus tidak hilang.
-function ssimScore(a, b, w, h) {
+// Bidang kroma (Cb atau Cr) pada setengah resolusi (rata-rata 2x2), seperti cara mata dan JPEG 4:2:0 memperlakukannya.
+function toChroma(raw, w, h, ch) {
+  const cw = w >> 1, chh = h >> 1;
+  const cb = new Uint8Array(cw * chh), cr = new Uint8Array(cw * chh);
+  if (ch < 3) { cb.fill(128); cr.fill(128); return { cb, cr, w: cw, h: chh }; }
+  for (let y = 0; y < chh; y++) {
+    for (let x = 0; x < cw; x++) {
+      let r = 0, g = 0, b = 0;
+      for (let dy = 0; dy < 2; dy++) {
+        let j = ((y * 2 + dy) * w + x * 2) * ch;
+        r += raw[j] + raw[j + ch]; g += raw[j + 1] + raw[j + ch + 1]; b += raw[j + 2] + raw[j + ch + 2];
+      }
+      const o = y * cw + x;
+      cb[o] = Math.max(0, Math.min(255, 128 + ((-43 * r - 85 * g + 128 * b) >> 10)));
+      cr[o] = Math.max(0, Math.min(255, 128 + ((128 * r - 107 * g - 21 * b) >> 10)));
+    }
+  }
+  return { cb, cr, w: cw, h: chh };
+}
+
+// SSIM per jendela 8x8: rata-rata dan persentil ke-5 (area terburuk).
+function ssimStats(a, b, w, h, off = 0) {
   const C1 = 6.5025, C2 = 58.5225, N = 64;
   const hist = new Uint32Array(1001);
   let sum = 0, count = 0;
-  for (let by = 0; by + 8 <= h; by += 8) {
-    for (let bx = 0; bx + 8 <= w; bx += 8) {
+  for (let by = off; by + 8 <= h; by += 8) {
+    for (let bx = off; bx + 8 <= w; bx += 8) {
       let sa = 0, sb = 0, saa = 0, sbb = 0, sab = 0;
       for (let y = 0; y < 8; y++) {
         let o = (by + y) * w + bx;
@@ -56,13 +78,51 @@ function ssimScore(a, b, w, h) {
       hist[Math.max(0, Math.min(1000, Math.round(s * 1000)))]++;
     }
   }
-  if (!count) return 1;
-  const mean = sum / count;
+  if (!count) return { mean: 1, p5: 1 };
   let acc = 0, p5 = 1;
   const limit = count * 0.05;
   for (let i = 0; i <= 1000; i++) { acc += hist[i]; if (acc >= limit) { p5 = i / 1000; break; } }
-  return 0.7 * mean + 0.3 * p5;
+  return { mean: sum / count, p5 };
 }
+
+// Skor luma saja (dipertahankan untuk kompatibilitas dan pengujian).
+function ssimScore(a, b, w, h) {
+  const s = ssimStats(a, b, w, h);
+  return 0.7 * s.mean + 0.3 * s.p5;
+}
+
+// Luma setengah resolusi (rata-rata 2x2): menangkap artefak berfrekuensi rendah (banding, blok besar).
+function halve(a, w, h) {
+  const hw = w >> 1, hh = h >> 1, out = new Uint8Array(hw * hh);
+  for (let y = 0; y < hh; y++) {
+    const r0 = y * 2 * w, r1 = r0 + w;
+    for (let x = 0; x < hw; x++) out[y * hw + x] = (a[r0 + x * 2] + a[r0 + x * 2 + 1] + a[r1 + x * 2] + a[r1 + x * 2 + 1] + 2) >> 2;
+  }
+  return { data: out, w: hw, h: hh };
+}
+
+// Referensi yang sudah dihitung sekali per gambar sumber.
+function makeRef(raw) {
+  const luma = toLuma(raw.data, raw.width, raw.height, raw.channels);
+  return { w: raw.width, h: raw.height, luma, half: halve(luma, raw.width, raw.height), chroma: toChroma(raw.data, raw.width, raw.height, raw.channels) };
+}
+
+// Komponen metrik. y*: jendela sejajar blok JPEG; o*: jendela digeser 4 px (melintasi batas blok, peka blocking);
+// h*: luma setengah resolusi; c*: kroma. Akhiran m = rata-rata, p = persentil ke-5.
+function components(ref, data, channels) {
+  const luma = toLuma(data, ref.w, ref.h, channels);
+  const y = ssimStats(ref.luma, luma, ref.w, ref.h);
+  const o = ssimStats(ref.luma, luma, ref.w, ref.h, 4);
+  const hv = halve(luma, ref.w, ref.h);
+  const hs = ssimStats(ref.half.data, hv.data, hv.w, hv.h);
+  const c = toChroma(data, ref.w, ref.h, channels);
+  const cb = ssimStats(ref.chroma.cb, c.cb, c.w, c.h), cr = ssimStats(ref.chroma.cr, c.cr, c.w, c.h);
+  return { ym: y.mean, yp: y.p5, om: o.mean, op: o.p5, hm: hs.mean, hp: hs.p5, cm: (cb.mean + cr.mean) / 2, cp: Math.min(cb.p5, cr.p5) };
+}
+
+// Bobot hasil kalibrasi (scripts/calibrate): lihat docs/CALIBRATION.md.
+const W = { op: 0.25, hm: 0.5, hp: 0.125, cp: 0.125 };
+function combine(c) { let s = 0; for (const k in W) s += W[k] * c[k]; return s; }
 
 // ---------- Decode ----------
 async function decodeRaw(input, resize) {
@@ -98,10 +158,10 @@ const encodeJpeg = (raw, q, progressive, subsampling) =>
     .toBuffer();
 
 // Skor satu kandidat: encode lalu decode kembali dan bandingkan dengan sumber.
-async function scoreAt(raw, luma, q, progressive, sub) {
+async function scoreAt(raw, ref, q, progressive, sub) {
   const buf = await encodeJpeg(raw, q, progressive, sub);
   const dec = await sharp(buf).raw().toBuffer({ resolveWithObject: true });
-  const score = ssimScore(luma, toLuma(dec.data, dec.info.width, dec.info.height, dec.info.channels), raw.width, raw.height);
+  const score = combine(components(ref, dec.data, dec.info.channels));
   return { q, buf, score };
 }
 
@@ -124,15 +184,16 @@ function sampleTiles(raw) {
 
 // Mencari kualitas terendah yang masih >= target (pencarian biner).
 async function searchQuality(raw, luma, level, progressive) {
+  const fullRef = makeRef(raw);
   const target = LEVELS[level].target;
   const sub = level === 'best' ? '4:4:4' : '4:2:0';
   const tiles = sampleTiles(raw);
   const probe = tiles || raw;
-  const probeLuma = tiles ? toLuma(tiles.data, tiles.width, tiles.height, tiles.channels) : luma;
+  const probeRef = tiles ? makeRef(tiles) : fullRef;
   let lo = Q_MIN, hi = Q_MAX + 1, best = null, steps = 0;
   while (hi - lo > 1) {
     const mid = (lo + hi) >> 1;
-    const c = await scoreAt(probe, probeLuma, mid, progressive, sub);
+    const c = await scoreAt(probe, probeRef, mid, progressive, sub);
     steps++;
     if (c.score >= target) { hi = mid; best = c; } else lo = mid;
   }
@@ -140,7 +201,7 @@ async function searchQuality(raw, luma, level, progressive) {
   // Verifikasi pada gambar penuh; naikkan kualitas bila area lain ternyata lebih sensitif.
   let full = null;
   for (let i = 0; i < 4; i++) {
-    full = await scoreAt(raw, luma, q, progressive, sub);
+    full = await scoreAt(raw, fullRef, q, progressive, sub);
     steps++;
     if (full.score >= target || q >= Q_MAX) break;
     q = Math.min(Q_MAX, q + (i === 0 ? 1 : 2));
@@ -209,4 +270,4 @@ function outputName(dir, input, suffix, ext) {
   return out;
 }
 
-module.exports = { LEVELS, DEFAULTS, ssimScore, toLuma, optimizeImage, outputName };
+module.exports = { LEVELS, DEFAULTS, ssimScore, ssimStats, makeRef, components, combine, toLuma, optimizeImage, outputName };

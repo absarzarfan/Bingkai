@@ -43,7 +43,7 @@ async function writeStream(iterable, file, signal) {
 }
 
 /** paths: file / folder. Mengembalikan { output, sizeIn, sizeOut, ratio, ms, mbps }. */
-async function compress(paths, { outDir, blockSizeId = 7, checksum = true, onProgress, signal } = {}) {
+async function compress(paths, { outDir, blockSizeId = 7, checksum = true, level = 1, onProgress, signal } = {}) {
   if (!paths.length) throw new Error('Tidak ada file');
   const sizeIn = await totalSize(paths);
   const single = paths.length === 1 && (await fs.promises.stat(paths[0])).isFile();
@@ -62,7 +62,7 @@ async function compress(paths, { outDir, blockSizeId = 7, checksum = true, onPro
     source = tar.c({ cwd, portable: true }, paths.map((p) => path.basename(p)));
   }
   const t0 = nowMs();
-  const enc = lz4.encode(source, { blockSizeId, checksum, onProgress: (i) => onProgress && onProgress(Math.min(99, sizeIn ? (i / sizeIn) * 100 : 0)) });
+  const enc = lz4.encode(source, { blockSizeId, checksum, level, onProgress: (i) => onProgress && onProgress(Math.min(99, sizeIn ? (i / sizeIn) * 100 : 0)) });
   await writeStream(enc, output, signal);
   const ms = Math.max(1, nowMs() - t0);
   const sizeOut = (await fs.promises.stat(output)).size;

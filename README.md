@@ -35,17 +35,22 @@ Di Linux/macOS: `scripts/setup.sh`. Folder `reference/` hanya untuk dibaca dan t
 
 Tag `v*` di GitHub memicu build Windows dan rilis otomatis (`.github/workflows/build.yml`).
 
+## Catatan teknis
+
+- **Optimizer** dikalibrasi terhadap SSIMULACRA2 pada 43 gambar (Kodak + lainnya), metrik luma + kroma. Lihat `docs/CALIBRATION.md`; skrip kalibrasi ada di `scripts/calibrate/` untuk diulang dengan foto sendiri.
+- **LZ4 HC** (level 1–12) berjalan lewat `src/core/wasm/lz4.wasm`, dikompilasi dari pustaka lz4 resmi (`native/build.sh`, butuh clang + wasm-ld hanya bila ingin membangun ulang).
+- **Kompres PDF** bekerja tanpa Ghostscript: foto JPEG dan Flate dioptimasi, gambar besar diperkecil, gambar kembar digabung, stream dipadatkan, objek tak terpakai dibuang. Bila Ghostscript terpasang di PC, opsi tambahan muncul otomatis.
+
 ## Batasan
 
-- Belum diuji menyeluruh di Windows (Open with, installer).
-- Ambang SSIM dikalibrasi pada sedikit contoh foto; metrik hanya memakai luma.
-- Kompresi LZ4 belum mendukung level HC.
-- Kompres PDF hanya merekompres gambar JPEG; tanpa Ghostscript.
+- Belum diuji di Windows (Open with, installer). Jalur Ghostscript belum diuji karena tidak tersedia di lingkungan pengembangan.
+- Kompres PDF tidak men-subset font dan tidak mengubah gambar CMYK, 1-bit, atau berpalet.
+- Korpus kalibrasi beresolusi rendah (≤ 1 MP); foto kamera besar belum terwakili.
 - Tidak bisa menyimpan ke HEIC.
 
 ## Dokumentasi
 
-`docs/ANALYSIS.md` (pemetaan fitur dari lz4/openpdf/JPEGmini), `docs/PLAN.md`, `THIRD_PARTY_NOTICES.md`, `CLAUDE.md`.
+`docs/CALIBRATION.md`, `docs/ANALYSIS.md` (pemetaan fitur dari lz4/openpdf/JPEGmini), `docs/PLAN.md`, `THIRD_PARTY_NOTICES.md`, `CLAUDE.md`.
 
 ## Lisensi
 

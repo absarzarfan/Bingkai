@@ -195,3 +195,34 @@
   });
   api.on('open-file', (file) => { B.showView('viewer'); if (B.views.viewer.open) B.views.viewer.open([file]); });
 })();
+
+// ---------- Polish: sorotan mengikuti kursor + animasi angka ringkasan ----------
+(() => {
+  const SEL = '.item, .tool, .opt-block, .set-card, .rule, .btn-secondary, .btn-ghost, .chip-btn, .rail-btn, .icon-btn, .drop-card, .queue-empty, .summary > div';
+  let raf = 0, last = null;
+  document.addEventListener('pointermove', (e) => {
+    last = e;
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      let el = last.target instanceof Element ? last.target.closest(SEL) : null;
+      while (el) { // elemen bersarang (mis. tombol di dalam kartu) ikut diperbarui
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', `${last.clientX - r.left}px`);
+        el.style.setProperty('--my', `${last.clientY - r.top}px`);
+        el = el.parentElement ? el.parentElement.closest(SEL) : null;
+      }
+    });
+  }, { passive: true });
+  // Angka ringkasan "berdetak" saat nilainya berubah.
+  const mo = new MutationObserver((list) => {
+    for (const m of list) {
+      const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!el || !el.matches || !el.matches('.summary strong')) continue;
+      el.classList.remove('tick'); void el.offsetWidth; el.classList.add('tick');
+    }
+  });
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.summary strong').forEach((el) => mo.observe(el, { childList: true, characterData: true, subtree: true }));
+  });
+})();

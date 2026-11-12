@@ -6,7 +6,7 @@ const INVOKE = [
   'paths:expand', 'paths:stat', 'folder:siblings', 'viewer:prepare', 'media:probe', 'thumb:get',
   'convert:start', 'convert:cancel', 'optimize:start', 'optimize:cancel',
   'presets:list', 'presets:save', 'presets:delete', 'watch:list', 'watch:save', 'watch:remove',
-  'archive:run', 'archive:cancel', 'pdf:info', 'pdf:run', 'pdf:read', 'pdf:saveImage',
+  'archive:run', 'archive:cancel', 'pdf:info', 'pdf:engines', 'pdf:run', 'pdf:read', 'pdf:saveImage',
   'shell:showItem', 'shell:openPath', 'app:initialFile', 'app:info',
 ];
 const EVENTS = ['convert:progress', 'optimize:progress', 'archive:progress', 'watch:event', 'open-file'];

@@ -2,6 +2,7 @@
 // Codec LZ4 frame format (kompatibel dengan CLI `lz4`), streaming, tanpa dependensi native.
 // Blok dikompresi dengan lz4js (ISC). Spesifikasi: https://github.com/lz4/lz4/blob/dev/doc/lz4_Frame_format.md
 const lz4js = require('lz4js');
+const wasm = require('./lz4wasm');
 
 const MAGIC = 0x184d2204;
 const BLOCK_SIZES = { 4: 64 << 10, 5: 256 << 10, 6: 1 << 20, 7: 4 << 20 };
@@ -103,13 +104,16 @@ async function* chunked(source, size) {
 
 /**
  * Encoder: async iterable<Buffer> -> async iterable<Buffer> (frame LZ4).
- * opts: blockSizeId (4..7, default 7 = 4 MB), checksum (default true), onProgress(bytesIn, bytesOut)
+ * opts: blockSizeId (4..7, default 7 = 4 MB), checksum (default true), level (1..12; 3+ = HC, default 1), onProgress(bytesIn, bytesOut)
  */
 async function* encode(source, opts = {}) {
   const bsId = opts.blockSizeId || 7;
   const blockMax = BLOCK_SIZES[bsId];
   if (!blockMax) throw new Error('blockSizeId harus 4..7');
   const checksum = opts.checksum !== false;
+  const level = Math.min(12, Math.max(1, opts.level | 0 || 1));
+  const useWasm = wasm.available();
+  if (level >= 3 && !useWasm) throw new Error('Modul LZ4 HC (lz4.wasm) tidak tersedia');
   const flg = 0x40 | 0x20 | (checksum ? 0x04 : 0); // versi 01, blok independen, content checksum
   const bd = bsId << 4;
   const desc = Buffer.from([flg, bd]);
@@ -121,12 +125,15 @@ async function* encode(source, opts = {}) {
   let inBytes = 0, outBytes = 7;
   for await (const chunk of chunked(source, blockMax)) {
     if (hash) hash.update(chunk);
-    table.fill(0);
-    const n = lz4js.compressBlock(chunk, dst, 0, chunk.length, table);
     const head = Buffer.allocUnsafe(4);
-    let body;
-    if (n === 0 || n >= chunk.length) { head.writeUInt32LE((0x80000000 | chunk.length) >>> 0); body = Buffer.from(chunk); }
-    else { head.writeUInt32LE(n); body = Buffer.from(dst.subarray(0, n)); }
+    let body = useWasm ? wasm.compressBlock(chunk, level) : undefined;
+    if (body === undefined) { // cadangan JS murni (hanya level cepat)
+      table.fill(0);
+      const n = lz4js.compressBlock(chunk, dst, 0, chunk.length, table);
+      body = n === 0 || n >= chunk.length ? null : Buffer.from(dst.subarray(0, n));
+    }
+    if (body === null) { head.writeUInt32LE((0x80000000 | chunk.length) >>> 0); body = Buffer.from(chunk); }
+    else head.writeUInt32LE(body.length);
     inBytes += chunk.length; outBytes += 4 + body.length;
     yield head; yield body;
     if (opts.onProgress) opts.onProgress(inBytes, outBytes);
@@ -218,4 +225,4 @@ async function* decode(source, opts = {}) {
   }
 }
 
-module.exports = { encode, decode, xxh32, XXH32, BLOCK_SIZES };
+module.exports = { hcAvailable: wasm.available, encode, decode, xxh32, XXH32, BLOCK_SIZES };

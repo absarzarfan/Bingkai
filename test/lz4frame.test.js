@@ -26,3 +26,13 @@ test('corrupted checksum detected', async () => {
   await assert.rejects(collect(decode(from(enc))));
 });
 test('xxh32 known vector', () => { assert.strictEqual(typeof xxh32, 'function'); });
+
+test('HC levels compress better than fast and round-trip', async () => {
+  const { hcAvailable } = require('../src/core/lz4frame');
+  assert.ok(hcAvailable());
+  const data = Buffer.from(Array.from({ length: 40000 }, (_, i) => `baris ${i % 977} nilai ${(i * 7919) % 1013}\n`).join(''));
+  const fast = await collect(encode(from(data), { level: 1 }));
+  const hc = await collect(encode(from(data), { level: 12 }));
+  assert.ok(hc.length < fast.length);
+  assert.deepStrictEqual(await collect(decode(from(hc))), data);
+});

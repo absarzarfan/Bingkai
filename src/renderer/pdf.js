@@ -20,7 +20,7 @@
   const o = store.get('pdf.opts', {}) || {};
   Object.assign(o, { splitMode: 'each', ranges: '', angle: 90, pageSize: 'fit', margin: 0, imgFormat: 'jpg', dpi: 150, imgQ: 85, level: 'balanced', ...o });
   const persist = () => store.set('pdf.opts', o);
-  let outCtl, running = false;
+  let outCtl, running = false, engines = {};
 
   function exts() { return TOOLS[tool].exts || B.info.imageIn; }
 
@@ -89,6 +89,12 @@
       case 'compress':
         add(field('pdf.level', select(['high', 'balanced', 'small'], o.level, (v) => { o.level = v; }, { high: t('pdf.lHigh'), balanced: t('pdf.lBalanced'), small: t('pdf.lSmall') })),
           h('p', { class: 'hint-line', text: t('pdf.compressNote') }));
+        if (engines.ghostscript) {
+          const cb = h('input', { type: 'checkbox' });
+          cb.checked = !!o.ghostscript;
+          cb.addEventListener('change', () => { o.ghostscript = cb.checked; persist(); });
+          add(h('label', { class: 'check' }, cb, h('span', { text: t('pdf.gs') })), h('p', { class: 'hint-line', text: t('pdf.gsHint') }));
+        }
         break;
       default: break;
     }
@@ -218,6 +224,7 @@
           const outs = res.outputs || [];
           lastFolder = res.folder || (outs[0] ? dirOf(outs[0]) : null);
           if (tool === 'compress') lines.push(`${unit[0].name}: ${fmtSize(res.sizeIn)} → ${fmtSize(res.sizeOut)} (${Math.max(0, Math.round((1 - res.sizeOut / res.sizeIn) * 100))}%)`);
+          if (tool === 'compress' && res.stats && !res.skipped) lines.push(t('pdf.stats', { img: res.images, streams: res.stats.streams, removed: res.stats.removed + res.stats.deduped }));
           else lines.push(t('pdf.resultFiles', { n: outs.length }) + (outs.length === 1 ? `: ${outs[0].split(/[\\/]/).pop()}` : ''));
         } else lines.push(`${unit[0].name}: ${res.error}`);
         renderList();
@@ -229,6 +236,7 @@
   }
 
   B.onInit(() => {
+    api.invoke('pdf:engines').then((e) => { engines = e || {}; if (tool === 'compress') renderOptions(); }).catch(() => {});
     outCtl = B.outDirControl('pdf', 'pdf.outDir');
     const pick = async () => {
       const ps = await api.invoke('dialog:openFiles', { multi: true, filter: TOOLS[tool].exts ? 'pdf' : 'photos' });

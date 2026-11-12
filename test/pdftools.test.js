@@ -38,3 +38,26 @@ test('split each page', async () => {
   const r = await P.split(a, { outDir: path.join(tmp, 'sp'), mode: 'each' });
   assert.strictEqual(r.outputs.length, 3);
 });
+
+test('compress: Flate photo becomes JPEG, output stays valid', async () => {
+  const sharp = require('sharp');
+  const w = 700, h = 500, buf = Buffer.alloc(w * h * 3);
+  for (let i = 0; i < w * h; i++) { const x = i % w, y = (i / w) | 0; buf[i * 3] = (x / 3 + Math.random() * 8) & 255; buf[i * 3 + 1] = (y / 2 + Math.random() * 8) & 255; buf[i * 3 + 2] = ((x + y) / 5 + Math.random() * 8) & 255; }
+  const png = await sharp(buf, { raw: { width: w, height: h, channels: 3 } }).png().toBuffer();
+  const d = await PDFDocument.create();
+  const img = await d.embedPng(png);
+  d.addPage([w, h]).drawImage(img, { x: 0, y: 0, width: w, height: h });
+  const f = path.join(tmp, 'flate.pdf');
+  fs.writeFileSync(f, await d.save());
+  const r = await P.compressPdf(f, { outDir: tmp, level: 'balanced' });
+  assert.ok(r.sizeOut < r.sizeIn * 0.6, `${r.sizeIn} -> ${r.sizeOut}`);
+  assert.strictEqual(r.stats.converted, 1);
+  assert.strictEqual((await P.info(r.outputs[0])).pages, 1);
+});
+
+test('PNG predictor reversal', () => {
+  const { unPng } = require('../src/core/pdfcompress');
+  // 2 baris x 3 piksel gray: baris 1 filter Sub, baris 2 filter Up
+  const out = unPng(Buffer.from([1, 10, 5, 5, 2, 1, 1, 1]), 3, 1, 8);
+  assert.deepStrictEqual([...out], [10, 15, 20, 11, 16, 21]);
+});

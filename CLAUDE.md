@@ -9,6 +9,7 @@ Aplikasi desktop Windows (Electron) : viewer HEIC/HEVC, optimizer foto/video ala
 ## Struktur
 - `src/main.js` main process + IPC; `src/preload.js` allowlist channel (tambah channel baru di sini)
 - `src/core/*` logika murni (optimizer, lz4frame, archive, pdftools, watcher, store, media)
+- `src/core/wasm/lz4.wasm` hasil `native/build.sh` (di-commit); `src/core/pdfcompress.js` kompres PDF; `scripts/calibrate/` kalibrasi optimizer
 - `src/renderer/*` UI; CSP ketat: tanpa inline style/script, gunakan class CSS
 - `src/renderer/vendor/` dihasilkan `scripts/vendor.js`, jangan di-commit
 
@@ -18,4 +19,6 @@ Aplikasi desktop Windows (Electron) : viewer HEIC/HEVC, optimizer foto/video ala
 - Jalankan `npm test` sebelum commit.
 - Belum diuji di Windows: Open with / file association, installer.
 
-Lihat docs/ANALYSIS.md dan docs/PLAN.md.
+- Animasi wajib menghormati `prefers-reduced-motion`.
+
+Lihat docs/ANALYSIS.md, docs/CALIBRATION.md, dan docs/PLAN.md.

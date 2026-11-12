@@ -5,7 +5,7 @@
   const { api, $, t, h, fmtSize, toast, setIcon, store } = B;
   const BLOCKS = { 4: '64 KB', 5: '256 KB', 6: '1 MB', 7: '4 MB' };
   let mode = store.get('arc.mode', 'compress');
-  const st = { block: store.get('arc.block', 7), checksum: store.get('arc.checksum', true) };
+  const st = { level: store.get('arc.level', 1), block: store.get('arc.block', 7), checksum: store.get('arc.checksum', true) };
   const entries = [];
   let running = false, current = null, seq = 0, outCtl, modeChips;
 
@@ -57,7 +57,7 @@
     const todo = entries.filter((e) => e.status !== 'done');
     if (!todo.length) return;
     running = true;
-    const opts = { blockSizeId: +st.block, checksum: st.checksum };
+    const opts = { level: +st.level, blockSizeId: +st.block, checksum: st.checksum };
     // Compress: file tunggal -> .lz4 masing-masing; folder -> .tar.lz4 masing-masing. Beberapa file terpisah juga dikemas satu per satu.
     $('arcOverall').hidden = false;
     let done = 0;
@@ -89,6 +89,7 @@
 
   B.onInit(() => {
     modeChips = B.chips($('arcMode'), ['compress', 'extract'], mode, setMode, label);
+    B.chips($('arcLevel'), ['1', '9', '12'], String(st.level), (v) => { st.level = +v; store.set('arc.level', st.level); }, (v) => t(`arc.lvl${v}`));
     B.chips($('arcBlock'), ['4', '5', '6', '7'], String(st.block), (v) => { st.block = +v; store.set('arc.block', st.block); }, (v) => BLOCKS[v]);
     $('arcChecksum').checked = st.checksum;
     $('arcChecksum').addEventListener('change', () => { st.checksum = $('arcChecksum').checked; store.set('arc.checksum', st.checksum); });
@@ -106,6 +107,7 @@
   });
   B.onLang(() => {
     document.querySelectorAll('#arcMode .chip-btn').forEach((b) => { b.textContent = label(b.dataset.value); });
+    document.querySelectorAll('#arcLevel .chip-btn').forEach((b) => { b.textContent = t(`arc.lvl${b.dataset.value}`); });
     render();
   });
   B.registerView('archive', {
