@@ -102,9 +102,9 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/USERNAME/bingkai.git"
+    "url": "git+https://github.com/absarzarfan/bingkai.git"
   },
-  "homepage": "https://github.com/USERNAME/bingkai#readme",
+  "homepage": "https://github.com/absarzarfan/bingkai#readme",
   "engines": {
     "node": ">=22.22"
   }

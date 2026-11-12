@@ -17,7 +17,7 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 Butuh Node.js 22 atau lebih baru dan Git.
 
 ```powershell
-git clone https://github.com/USERNAME/bingkai.git
+git clone https://github.com/absarzarfan/bingkai.git
 cd bingkai
 scripts\setup.ps1      # clone referensi lz4 & openpdf + npm install
 npm start
