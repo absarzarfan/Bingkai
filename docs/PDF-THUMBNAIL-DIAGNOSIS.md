@@ -42,4 +42,4 @@ Thumbnail provider tidak mengubah dua hal di atas. Fitur ini dibangun sebagai op
 
 ## Batasan untuk pekerjaan berikutnya
 - DLL native tidak bisa dibangun di PC ini (tanpa MSVC). Build hanya di GitHub Actions, jadi skrip build lokal tidak disediakan.
-- Uji thumbnail baru bisa dilakukan setelah DLL hasil CI diunduh dan dipasang. Tag v2.5.0 menunggu uji manual itu.
+- Uji thumbnail dilakukan dengan DLL hasil CI (thumbnail halaman pertama tampil di Explorer). Integrasi ke aplikasi dan installer: lihat PDF-THUMBNAIL.md.

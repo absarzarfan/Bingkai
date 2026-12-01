@@ -1,6 +1,6 @@
 // Bingkai PDF thumbnail provider (IThumbnailProvider + IInitializeWithStream).
 // Merender halaman pertama PDF dengan Windows.Data.Pdf (API bawaan Windows).
-// Registrasi per-user (HKCU), tanpa admin. Lihat native/pdfthumb/README.md.
+// Registrasi per-user (HKCU), tanpa admin. Lihat docs/PDF-THUMBNAIL.md.
 #include <windows.h>
 #include <unknwn.h>
 #include <shlobj.h>

@@ -16,6 +16,7 @@ Periksa ulang lisensi versi terbaru sebelum merilis binari.
 | pdfjs-dist (pdf.js) | Apache-2.0 | Render PDF di renderer |
 | chokidar | MIT | Watch folder |
 | tar | ISC | Arsip .tar.lz4 |
+| Windows.Data.Pdf (API Windows) | Komponen sistem Windows | Dipanggil oleh `native/pdfthumb` (thumbnail PDF di Explorer) lewat C++/WinRT dari Windows SDK. Tidak ada kode PDF pihak ketiga yang dibundel; DLL ditautkan statis ke runtime MSVC (`/MT`) |
 
 JPEGmini adalah produk dan merek dagang pihak lain (proprietary). Bingkai tidak berafiliasi dengannya;
 fitur optimasi di sini adalah implementasi independen berbasis pencarian kualitas JPEG dengan target SSIM.

@@ -10,6 +10,7 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 - **Konversi** foto dan video ke banyak format.
 - **PDF**: gabung, pisah, ekstrak/hapus/putar halaman, gambar ke PDF, PDF ke JPG/PNG, kompres PDF.
 - **Arsip**: kompres/ekstrak `.lz4` dan `.tar.lz4` (kompatibel dengan CLI `lz4`).
+- **Thumbnail PDF di Explorer** (opsional): halaman pertama PDF tampil sebagai ikon di File Explorer. Dipilih saat install atau lewat saklar di Pengaturan, per-pengguna tanpa hak admin. Lihat `docs/PDF-THUMBNAIL.md`.
 - **Otomasi**: watch folder yang mengoptimalkan foto/video baru secara otomatis.
 - Tema gelap/terang bergaya Windows 10, bahasa Indonesia dan English.
 
@@ -18,7 +19,7 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 Untuk pengguna biasa, tanpa Node.js dan tanpa Git:
 
 1. Buka halaman [Releases](https://github.com/absarzarfan/Bingkai/releases/latest).
-2. Unduh **Bingkai-Setup-2.4.0.exe** (installer) atau **Bingkai-2.4.0-portable.exe** (tanpa instalasi).
+2. Unduh **Bingkai-Setup-2.5.0.exe** (installer) atau **Bingkai-2.5.0-portable.exe** (tanpa instalasi).
 3. Jalankan file tersebut. Bila Windows SmartScreen muncul ("Windows protected your PC"), klik **More info** lalu **Run anyway**. Peringatan ini muncul karena aplikasi belum ditandatangani (code signing).
 
 ## Untuk developer
@@ -54,7 +55,7 @@ Di Linux/macOS: `scripts/setup.sh`. Folder `reference/` hanya untuk dibaca dan t
 | `npm test` | Unit test |
 | `npm run dist` | Bangun installer NSIS dan versi portable di `dist/` |
 
-Tag `v*` di GitHub memicu build Windows dan rilis otomatis (`.github/workflows/build.yml`).
+Tag `v*` di GitHub memicu build Windows dan rilis otomatis (`.github/workflows/build.yml`), termasuk membangun `pdfthumb.dll` dengan MSVC. `npm run dist` di PC sendiri tidak membangun DLL itu (butuh MSVC); tanpa `build/pdfthumb.dll`, installer jadi tanpa fitur thumbnail PDF.
 
 ## Catatan teknis
 
@@ -73,7 +74,7 @@ Tag `v*` di GitHub memicu build Windows dan rilis otomatis (`.github/workflows/b
 
 ## Dokumentasi
 
-`docs/CALIBRATION.md`, `docs/ANALYSIS.md` (pemetaan fitur dari lz4/openpdf/JPEGmini), `docs/PLAN.md`, `THIRD_PARTY_NOTICES.md`, `CLAUDE.md`.
+`docs/PDF-THUMBNAIL.md`, `docs/PDF-THUMBNAIL-DIAGNOSIS.md`, `docs/CALIBRATION.md`, `docs/ANALYSIS.md` (pemetaan fitur dari lz4/openpdf/JPEGmini), `docs/PLAN.md`, `THIRD_PARTY_NOTICES.md`, `CLAUDE.md`.
 
 ## Lisensi
 

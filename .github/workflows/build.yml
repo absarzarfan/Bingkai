@@ -23,7 +23,22 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci
+      # DLL thumbnail PDF (native/pdfthumb) dibangun dengan MSVC lalu dibungkus lewat extraResources.
+      - name: Bangun dan uji pdfthumb.dll
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VSROOT=%%i
+          if not defined VSROOT (echo MSVC tidak ditemukan & exit /b 1)
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          call native\pdfthumb\build.cmd "%GITHUB_WORKSPACE%\native\pdfthumb\out" || exit /b 1
+          native\pdfthumb\out\pdfthumb_test.exe "%GITHUB_WORKSPACE%\native\pdfthumb\out\pdfthumb.dll" || exit /b 1
+          copy /y native\pdfthumb\out\pdfthumb.dll build\pdfthumb.dll || exit /b 1
       - run: npm run dist
+      - name: Pastikan DLL ikut terbungkus
+        shell: pwsh
+        run: |
+          if (-not (Test-Path dist/win-unpacked/resources/pdfthumb.dll)) { throw 'pdfthumb.dll tidak ada di dist/win-unpacked/resources' }
+          Get-FileHash dist/win-unpacked/resources/pdfthumb.dll -Algorithm SHA256 | Format-List
       - uses: softprops/action-gh-release@v2
         with:
           files: |

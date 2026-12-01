@@ -481,6 +481,33 @@
     syncChips();
     $('appVersion').textContent = `v${appInfo.version}`;
     $('supIn').textContent = [...appInfo.imageIn, ...appInfo.videoIn].join(', ').toUpperCase();
+    initPdfThumb();
     $('supOut').textContent = [...appInfo.imageOut, ...appInfo.videoOut, ...appInfo.audioOut].join(', ').toUpperCase();
   });
+
+  // Saklar thumbnail PDF di Explorer. Status berasal dari registry lewat main process.
+  async function initPdfThumb() {
+    const sw = $('pdfThumbSwitch'), note = $('pdfThumbNote');
+    let st = { supported: false, available: false, enabled: false }, err = '';
+    const render = () => {
+      sw.checked = !!st.enabled;
+      sw.disabled = !st.supported || (!st.available && !st.enabled);
+      note.textContent = err ? t('settings.pdfThumbFail', { err })
+        : !st.supported ? t('settings.pdfThumbUnsupported')
+        : (!st.available && !st.enabled) ? t('settings.pdfThumbUnavailable')
+        : st.enabled ? t('settings.pdfThumbOn') : t('settings.pdfThumbOff');
+    };
+    try { st = await api.invoke('pdfthumb:status'); } catch (_) { /* biarkan nonaktif */ }
+    render();
+    sw.addEventListener('change', async () => {
+      const want = sw.checked;
+      sw.disabled = true; err = '';
+      try {
+        const r = await api.invoke('pdfthumb:set', want);
+        st = r; if (!r.ok) err = r.error || '?';
+      } catch (e) { err = e.message; }
+      render();
+    });
+    document.querySelectorAll('[data-lang]').forEach((b) => b.addEventListener('click', () => setTimeout(render, 0)));
+  }
 })();
