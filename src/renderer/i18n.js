@@ -69,6 +69,7 @@ window.I18N = {
 
     // Pengaturan
     'settings.title': 'Pengaturan', 'settings.language': 'Bahasa', 'settings.languageDesc': 'Bahasa tampilan aplikasi.', 'settings.theme': 'Tema', 'settings.themeDesc': 'Mengikuti gaya Windows 10, tersedia gelap dan terang.',
+    'settings.about': 'Tentang', 'settings.aboutLibs': 'Dibangun dengan:',
     'settings.dark': 'Gelap', 'settings.light': 'Terang', 'settings.supported': 'Format yang didukung', 'settings.openable': 'Bisa dibuka:', 'settings.convertible': 'Bisa dikonversi ke:', 'settings.shortcuts': 'Pintasan keyboard',
     'keys.nav': 'File sebelumnya / berikutnya', 'keys.open': 'Buka file', 'keys.zoom': 'Perbesar, perkecil, paskan', 'keys.rotate': 'Putar foto', 'keys.play': 'Putar / jeda video', 'keys.info': 'Info file',
   },
@@ -135,6 +136,7 @@ window.I18N = {
     'watch.remove': 'Remove rule', 'watch.activity': 'Activity', 'watch.noActivity': 'No activity yet.', 'watch.watching': 'Watching', 'watch.stopped': 'Stopped', 'watch.openOut': 'Open output folder',
 
     'settings.title': 'Settings', 'settings.language': 'Language', 'settings.languageDesc': 'Display language of the app.', 'settings.theme': 'Theme', 'settings.themeDesc': 'Windows 10 style, dark or light.',
+    'settings.about': 'About', 'settings.aboutLibs': 'Built with:',
     'settings.dark': 'Dark', 'settings.light': 'Light', 'settings.supported': 'Supported formats', 'settings.openable': 'Can open:', 'settings.convertible': 'Can convert to:', 'settings.shortcuts': 'Keyboard shortcuts',
     'keys.nav': 'Previous / next file', 'keys.open': 'Open file', 'keys.zoom': 'Zoom in, zoom out, fit', 'keys.rotate': 'Rotate photo', 'keys.play': 'Play / pause video', 'keys.info': 'File info',
   },

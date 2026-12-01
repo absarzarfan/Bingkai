@@ -26,15 +26,18 @@ function fileFromArgv(argv) {
 }
 let initialFile = fileFromArgv(process.argv);
 
-if (!app.requestSingleInstanceLock()) {
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
   app.quit();
 } else {
   app.on('second-instance', (_e, argv) => {
     const f = fileFromArgv(argv);
-    if (win) {
+    if (win && win.isVisible()) {
       if (win.isMinimized()) win.restore();
       win.focus();
       if (f) win.webContents.send('open-file', f);
+    } else if (f) {
+      initialFile = f; // jendela masih memuat (splash tampil): diambil lewat app:initialFile
     }
   });
 }
@@ -108,6 +111,43 @@ async function runOptimize({ key, input, preset, outDir, onProgress }) {
   }
 }
 
+// ---------- Splash ----------
+const SPLASH_MIN_MS = 900;
+let splash = null;
+let splashShownAt = 0;
+
+function createSplash() {
+  splash = new BrowserWindow({
+    width: 440, height: 300, frame: false, resizable: false, movable: true, maximizable: false, minimizable: false, fullscreenable: false,
+    center: true, skipTaskbar: true, show: false, alwaysOnTop: true, backgroundColor: '#1F1F1F',
+    icon: path.join(__dirname, '..', 'build', 'icon.png'),
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  splash.setMenu(null);
+  splash.once('ready-to-show', () => { if (splash && !splash.isDestroyed()) { splashShownAt = Date.now(); splash.show(); } });
+  splash.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  splash.webContents.on('will-navigate', (e) => e.preventDefault());
+  splash.on('closed', () => { splash = null; });
+  splash.loadFile(path.join(__dirname, 'renderer', 'splash.html')).catch(() => {});
+}
+
+function closeSplash() {
+  if (splash && !splash.isDestroyed()) splash.destroy();
+  splash = null;
+}
+
+// Tampilkan jendela utama, tutup splash setelah tampil minimal SPLASH_MIN_MS.
+let revealed = false;
+function revealMainWindow() {
+  if (revealed) return;
+  revealed = true;
+  const wait = splashShownAt ? Math.max(0, SPLASH_MIN_MS - (Date.now() - splashShownAt)) : 0;
+  setTimeout(() => {
+    if (win && !win.isDestroyed()) { win.show(); win.focus(); }
+    closeSplash();
+  }, wait);
+}
+
 // ---------- Jendela ----------
 function createWindow() {
   win = new BrowserWindow({
@@ -117,13 +157,18 @@ function createWindow() {
     webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false },
   });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.once('ready-to-show', () => win.show());
+  win.once('ready-to-show', revealMainWindow);
+  // Jaring pengaman: bila muat gagal atau ready-to-show tak kunjung datang, splash tidak boleh tersangkut.
+  win.webContents.once('did-fail-load', revealMainWindow);
+  setTimeout(revealMainWindow, 15000).unref();
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
   win.on('closed', () => { win = null; });
 }
 
 app.whenReady().then(() => {
+  if (!gotLock) return; // instance kedua langsung keluar, tanpa splash
+  createSplash();
   Menu.setApplicationMenu(null);
   media.setCacheDir(path.join(app.getPath('temp'), 'bingkai-cache'));
   store = new Store(path.join(app.getPath('userData'), 'bingkai-settings.json'));

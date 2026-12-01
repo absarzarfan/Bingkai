@@ -12,18 +12,38 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 - **Otomasi**: watch folder yang mengoptimalkan foto/video baru secara otomatis.
 - Tema gelap/terang bergaya Windows 10, bahasa Indonesia dan English.
 
-## Menjalankan dari sumber
+## Cara install (mudah)
+
+Untuk pengguna biasa, tanpa Node.js dan tanpa Git:
+
+1. Buka halaman [Releases](https://github.com/absarzarfan/Bingkai/releases/latest).
+2. Unduh **Bingkai-Setup-2.3.0.exe** (installer) atau **Bingkai-2.3.0-portable.exe** (tanpa instalasi).
+3. Jalankan file tersebut. Bila Windows SmartScreen muncul ("Windows protected your PC"), klik **More info** lalu **Run anyway**. Peringatan ini muncul karena aplikasi belum ditandatangani (code signing).
+
+## Untuk developer
 
 Butuh Node.js 22 atau lebih baru dan Git.
 
 ```powershell
-git clone https://github.com/absarzarfan/bingkai.git
-cd bingkai
+git clone https://github.com/absarzarfan/Bingkai.git
+cd Bingkai
 scripts\setup.ps1      # clone referensi lz4 & openpdf + npm install
-npm start
+npm install            # bila belum dijalankan oleh setup
+npm start              # jalankan aplikasi
+npm run dist           # bangun installer di dist/
 ```
 
 Di Linux/macOS: `scripts/setup.sh`. Folder `reference/` hanya untuk dibaca dan tidak ikut di-commit.
+
+## Troubleshooting
+
+| Masalah | Solusi |
+| --- | --- |
+| SmartScreen "Windows protected your PC" | Klik **More info** > **Run anyway**. |
+| `Cannot create symbolic link` saat `npm run dist` | Aktifkan **Developer Mode** di Windows (Settings > For developers), atau jalankan PowerShell sebagai Administrator. |
+| `ffmpeg-static` atau `electron-winstaller` tidak terpasang / install script diblokir | Setujui install script: `npm approve-scripts` (atau tambahkan ke `allowScripts` di `package.json`, sudah terisi untuk kedua paket ini), lalu `npm install` ulang. |
+| `npm audit` menampilkan peringatan | Abaikan, jangan pakai `npm audit fix --force` karena dapat merusak versi Electron/sharp. |
+| Aplikasi tidak mau terbuka kedua kali | Bingkai hanya mengizinkan satu jendela; jendela yang sudah ada akan dibawa ke depan. |
 
 ## Perintah
 

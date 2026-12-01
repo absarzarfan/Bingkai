@@ -10,6 +10,7 @@ Aplikasi desktop Windows (Electron) : viewer HEIC/HEVC, optimizer foto/video ala
 - `src/main.js` main process + IPC; `src/preload.js` allowlist channel (tambah channel baru di sini)
 - `src/core/*` logika murni (optimizer, lz4frame, archive, pdftools, watcher, store, media)
 - `src/core/wasm/lz4.wasm` hasil `native/build.sh` (di-commit); `src/core/pdfcompress.js` kompres PDF; `scripts/calibrate/` kalibrasi optimizer
+- `src/renderer/splash.html|css|js` splash screen (dibuka `createSplash()` di main.js, ditutup `revealMainWindow()` setelah ready-to-show, min. ~900 ms)
 - `src/renderer/*` UI; CSP ketat: tanpa inline style/script, gunakan class CSS
 - `src/renderer/vendor/` dihasilkan `scripts/vendor.js`, jangan di-commit
 

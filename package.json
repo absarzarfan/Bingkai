@@ -1,7 +1,7 @@
 {
   "name": "bingkai",
   "productName": "Bingkai",
-  "version": "2.1.0",
+  "version": "2.3.0",
   "description": "Bingkai: penampil, optimizer, konverter foto/video, alat PDF, dan arsip LZ4 untuk Windows.",
   "main": "src/main.js",
   "author": "Software Team",
@@ -109,6 +109,7 @@
     "node": ">=22.22"
   },
   "allowScripts": {
-    "ffmpeg-static@5.3.0": true
+    "ffmpeg-static@5.3.0": true,
+    "electron-winstaller@5.4.0": true
   }
 }
