@@ -9,6 +9,7 @@ Aplikasi desktop Windows (Electron) : viewer HEIC/HEVC, optimizer foto/video ala
 ## Struktur
 - `src/main.js` main process + IPC; `src/preload.js` allowlist channel (tambah channel baru di sini)
 - `src/core/*` logika murni (optimizer, lz4frame, archive, pdftools, watcher, store, media)
+- Edit Foto: `src/core/editgeom.js` (geometri murni: crop/rasio, putar+luruskan, matriks, rencana ekspor, validasi state), `editsvg.js` (objek gambar sebagai path SVG, dipakai canvas dan ekspor), `edithistory.js` (undo/redo). Ketiganya UMD: jalan di Node (test, ekspor) dan di renderer lewat `<script src="../core/...">`, jadi jangan pakai `require`/API Node di dalamnya. `editexport.js` = ekspor resolusi penuh dengan sharp (main process). UI: `src/renderer/edit.js|edit.css`. IPC: `edit:open`, `edit:export` (satu-satunya jalur menulis hasil edit; mode timpa meminta konfirmasi dari main).
 - `src/core/wasm/lz4.wasm` hasil `native/build.sh` (di-commit); `src/core/pdfcompress.js` kompres PDF; `scripts/calibrate/` kalibrasi optimizer
 - `src/renderer/splash.html|css|js` splash screen (dibuka `createSplash()` di main.js, ditutup `revealMainWindow()` setelah ready-to-show, min. ~900 ms)
 - `src/renderer/*` UI; CSP ketat: tanpa inline style/script, gunakan class CSS
@@ -21,5 +22,7 @@ Aplikasi desktop Windows (Electron) : viewer HEIC/HEVC, optimizer foto/video ala
 - Belum diuji di Windows: Open with / file association, installer.
 
 - Animasi wajib menghormati `prefers-reduced-motion`.
+- Edit Foto: urutan operasi sharp bukan urutan panggilan. flop berjalan sebelum rotate, rotate sebelum extract, dan composite SEBELUM linear/recomb. `test/editexport.test.js` (penanda piksel untuk 8 orientasi x sudut luruskan) menjaga ini; jalankan setelah menyentuh `exportPlan` atau `editexport.js`.
+- Setelah mengubah file di `src/core/` yang dipakai main process, restart aplikasi (modul di-cache `require`); memuat ulang jendela saja tidak cukup.
 
 Lihat docs/ANALYSIS.md, docs/CALIBRATION.md, dan docs/PLAN.md.

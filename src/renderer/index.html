@@ -6,12 +6,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bingkai</title>
 <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="edit.css">
 </head>
 <body>
 <div class="app">
   <nav class="rail" aria-label="Menu">
     <div class="brand"><img src="logo.svg" alt="" width="34" height="34"></div>
     <button class="rail-btn is-active" data-view="viewer"><span data-icon="image"></span><span data-i18n="nav.viewer"></span></button>
+    <button class="rail-btn" data-view="edit"><span data-icon="edit"></span><span data-i18n="nav.edit"></span></button>
     <button class="rail-btn" data-view="optimize"><span data-icon="zap"></span><span data-i18n="nav.optimize"></span><span class="badge" id="optBadge" hidden></span></button>
     <button class="rail-btn" data-view="convert"><span data-icon="repeat"></span><span data-i18n="nav.convert"></span><span class="badge" id="queueBadge" hidden></span></button>
     <button class="rail-btn" data-view="pdf"><span data-icon="file"></span><span data-i18n="nav.pdf"></span></button>
@@ -52,6 +54,7 @@
             <button class="icon-btn" id="btnInfo" data-tip="viewer.info"><span data-icon="info"></span></button>
             <button class="icon-btn" id="btnReveal" data-tip="viewer.reveal"><span data-icon="folder"></span></button>
             <button class="icon-btn" id="btnOpen2" data-tip="viewer.open"><span data-icon="upload"></span></button>
+            <button class="btn btn-secondary btn-sm" id="btnEditThis"><span data-icon="edit"></span><span data-i18n="viewer.editThis"></span></button>
             <button class="btn btn-secondary btn-sm" id="btnToOptimize"><span data-icon="zap"></span><span data-i18n="viewer.optimizeThis"></span></button>
             <button class="btn btn-primary btn-sm" id="btnToConvert"><span data-icon="repeat"></span><span data-i18n="viewer.convertThis"></span></button>
           </div>
@@ -82,6 +85,134 @@
           <input type="range" id="pVol" min="0" max="100" value="100" class="vol" aria-label="Volume">
           <span class="chip chip-warn" id="pCompat" hidden data-i18n="viewer.compat"></span>
           <button class="icon-btn" id="pFull" data-tip="viewer.fullscreen"><span data-icon="maximize"></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= EDIT FOTO ================= -->
+    <section class="view" id="view-edit">
+      <div class="empty" id="editEmpty">
+        <div class="drop-card">
+          <span class="drop-icon" data-icon="edit"></span>
+          <h1 data-i18n="edit.emptyTitle"></h1>
+          <p data-i18n="edit.emptyDesc"></p>
+          <button class="btn btn-primary" id="editOpen"><span data-icon="folder"></span><span data-i18n="viewer.open"></span></button>
+        </div>
+      </div>
+
+      <div class="edit" id="editMain" hidden>
+        <header class="toolbar">
+          <div class="file-title">
+            <span class="chip" id="editKind"></span>
+            <strong id="editName"></strong>
+            <span class="muted" id="editDims"></span>
+            <span class="chip chip-warn" id="editDirty" hidden data-i18n="edit.unsaved"></span>
+          </div>
+          <div class="tools">
+            <div class="tool-group">
+              <button class="icon-btn" id="editUndo" data-tip="edit.undo"><span data-icon="undo"></span></button>
+              <button class="icon-btn" id="editRedo" data-tip="edit.redo"><span data-icon="redo"></span></button>
+              <button class="icon-btn" id="editReset" data-tip="edit.reset"><span data-icon="reset"></span></button>
+              <button class="btn btn-ghost btn-sm" id="editCompare" data-tip="edit.compareTip"><span data-icon="compare"></span><span data-i18n="edit.compare"></span></button>
+            </div>
+            <button class="icon-btn" id="editOpen2" data-tip="viewer.open"><span data-icon="upload"></span></button>
+            <button class="btn btn-primary btn-sm" id="editSave"><span data-icon="save"></span><span data-i18n="edit.save"></span></button>
+          </div>
+        </header>
+
+        <div class="edit-body">
+          <div class="edit-stage" id="editStage">
+            <canvas id="editCanvas" tabindex="0" data-tip="edit.canvasLabel"></canvas>
+            <textarea id="editText" class="edit-text" hidden rows="1" data-tip="edit.textLabel"></textarea>
+          </div>
+
+          <aside class="edit-panel" aria-label="Edit">
+            <div class="edit-tabs" role="tablist" id="editTabs" data-tip="edit.tabs">
+              <button role="tab" id="tabCrop" data-tab="crop" aria-controls="paneCrop"><span data-icon="crop"></span><span data-i18n="edit.tabCrop"></span></button>
+              <button role="tab" id="tabAdjust" data-tab="adjust" aria-controls="paneAdjust"><span data-icon="sliders"></span><span data-i18n="edit.tabAdjust"></span></button>
+              <button role="tab" id="tabDraw" data-tab="draw" aria-controls="paneDraw"><span data-icon="pen"></span><span data-i18n="edit.tabDraw"></span></button>
+            </div>
+
+            <div class="edit-pane" role="tabpanel" id="paneCrop" aria-labelledby="tabCrop">
+              <div class="opt-block">
+                <div class="field-label"><span id="lblRatio" data-i18n="edit.ratio"></span>
+                  <button class="icon-btn icon-btn-sm" id="cropSwap" data-tip="edit.swapRatio"><span data-icon="swap"></span></button></div>
+                <div class="chips" id="cropRatios" role="radiogroup" aria-labelledby="lblRatio"></div>
+                <p class="hint-line" data-i18n="edit.cropHint"></p>
+              </div>
+              <div class="opt-block">
+                <div class="field-label"><span data-i18n="edit.rotate"></span></div>
+                <div class="edit-grid4">
+                  <button class="icon-btn edit-tool" id="rotL" data-tip="edit.rotL"><span data-icon="rotateL"></span></button>
+                  <button class="icon-btn edit-tool" id="rotR" data-tip="edit.rotR"><span data-icon="rotateR"></span></button>
+                  <button class="icon-btn edit-tool" id="flipH" data-tip="edit.flipH"><span data-icon="flipH"></span></button>
+                  <button class="icon-btn edit-tool" id="flipV" data-tip="edit.flipV"><span data-icon="flipV"></span></button>
+                </div>
+                <label class="field-label" for="straighten"><span data-i18n="edit.straighten"></span><output id="straightenOut">0°</output></label>
+                <input type="range" id="straighten" min="-45" max="45" step="0.5" value="0">
+                <p class="hint-line" data-i18n="edit.straightenHint"></p>
+              </div>
+            </div>
+
+            <div class="edit-pane" role="tabpanel" id="paneAdjust" aria-labelledby="tabAdjust" hidden>
+              <div class="opt-block">
+                <label class="field-label" for="adjB"><span data-i18n="edit.brightness"></span><output id="adjBOut">0</output></label>
+                <input type="range" id="adjB" min="-100" max="100" step="1" value="0">
+                <label class="field-label" for="adjC"><span data-i18n="edit.contrast"></span><output id="adjCOut">0</output></label>
+                <input type="range" id="adjC" min="-100" max="100" step="1" value="0">
+                <label class="field-label" for="adjS"><span data-i18n="edit.saturation"></span><output id="adjSOut">0</output></label>
+                <input type="range" id="adjS" min="-100" max="100" step="1" value="0">
+                <p class="hint-line" data-i18n="edit.adjustHint"></p>
+                <button class="btn btn-secondary btn-sm edit-reset-adjust" id="adjReset"><span data-icon="reset"></span><span data-i18n="edit.resetAdjust"></span></button>
+              </div>
+            </div>
+
+            <div class="edit-pane" role="tabpanel" id="paneDraw" aria-labelledby="tabDraw" hidden>
+              <div class="opt-block">
+                <div class="field-label"><span id="lblTool" data-i18n="edit.tool"></span></div>
+                <div class="edit-tools" id="drawTools" role="radiogroup" aria-labelledby="lblTool"></div>
+                <div class="field-label"><span id="lblColor" data-i18n="edit.color"></span></div>
+                <div class="swatches" id="drawColors" role="radiogroup" aria-labelledby="lblColor"></div>
+                <label class="field-label" for="drawSize"><span data-i18n="edit.size"></span><output id="drawSizeOut">6</output></label>
+                <input type="range" id="drawSize" min="1" max="40" step="1" value="6">
+                <p class="hint-line" id="drawHint"></p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="loader edit-loader" id="editLoader" hidden role="status"><div class="spinner"></div><span id="editLoaderText"></span></div>
+
+      <div class="modal" id="editSaveModal" hidden role="dialog" aria-modal="true" aria-labelledby="saveTitle">
+        <div class="modal-box edit-save">
+          <h2 id="saveTitle" data-i18n="edit.saveTitle"></h2>
+          <div id="saveForm">
+            <div class="field-label"><span id="lblMode" data-i18n="edit.saveMode"></span></div>
+            <div class="chips" id="saveMode" role="radiogroup" aria-labelledby="lblMode"></div>
+            <p class="hint-line" id="saveModeHint"></p>
+            <div class="field-label"><span id="lblFormat" data-i18n="edit.format"></span></div>
+            <div class="chips" id="saveFormat" role="radiogroup" aria-labelledby="lblFormat"></div>
+            <div id="saveQualityRow">
+              <label class="field-label" for="saveQuality"><span data-i18n="common.quality"></span><output id="saveQualityOut">90</output></label>
+              <input type="range" id="saveQuality" min="40" max="100" step="1" value="90">
+            </div>
+            <label class="check"><input type="checkbox" id="saveStrip"><span data-i18n="edit.stripMeta"></span></label>
+            <p class="hint-line" id="saveMetaHint"></p>
+            <p class="hint-line" id="saveName"></p>
+            <p class="item-err" id="saveError" hidden></p>
+          </div>
+          <div id="saveDone" hidden>
+            <p id="saveDoneText"></p>
+            <div class="modal-actions modal-actions-start">
+              <button class="btn btn-primary btn-sm" id="saveOpenResult" data-i18n="edit.openResult"></button>
+              <button class="btn btn-secondary btn-sm" id="saveReveal" data-i18n="item.show"></button>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" id="saveCancel" data-i18n="edit.cancel"></button>
+            <button class="btn btn-primary" id="saveGo"><span data-i18n="edit.saveGo"></span></button>
+          </div>
         </div>
       </div>
     </section>
@@ -404,6 +535,8 @@
             <li><kbd>R</kbd><span data-i18n="keys.rotate"></span></li>
             <li><kbd>Space</kbd><span data-i18n="keys.play"></span></li>
             <li><kbd>I</kbd><span data-i18n="keys.info"></span></li>
+            <li><kbd>Ctrl</kbd><kbd>Z</kbd><kbd>Ctrl</kbd><kbd>Y</kbd><span data-i18n="keys.undo"></span></li>
+            <li><kbd>Ctrl</kbd><kbd>S</kbd><span data-i18n="keys.save"></span></li>
           </ul>
         </div>
         <div class="set-card col about-card">
@@ -436,5 +569,9 @@
 <script src="pdf.js" defer></script>
 <script src="archive.js" defer></script>
 <script src="watch.js" defer></script>
+<script src="../core/editgeom.js" defer></script>
+<script src="../core/editsvg.js" defer></script>
+<script src="../core/edithistory.js" defer></script>
+<script src="edit.js" defer></script>
 </body>
 </html>

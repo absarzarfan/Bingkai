@@ -5,6 +5,7 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 ## Fitur
 
 - **Lihat**: HEIC/HEIF, JPG, PNG, WebP, AVIF, GIF, BMP, TIFF, SVG, serta video MP4/MKV/MOV/WebM dan lainnya (mode kompatibilitas otomatis untuk HEVC).
+- **Edit foto**: pangkas (bebas atau rasio Asli, 1:1, 4:3, 3:2, 16:9, 9:16 dengan grid sepertiga), putar 90° / balik / luruskan (−45° sampai +45°), gambar (pena, stabilo, penghapus, panah, kotak, elips, teks), kecerahan, kontras, saturasi, undo/redo tak terbatas (`Ctrl+Z` / `Ctrl+Y`), Reset, dan bandingkan dengan aslinya (tahan tombol). Semua format foto yang bisa dilihat bisa diedit, termasuk HEIC. Non-destruktif: pratinjau di layar, hasil dirender ulang pada resolusi penuh saat disimpan, jadi foto 12-50 MP tetap lancar. Default menyimpan salinan `nama-edit.jpg` (tidak pernah menimpa file lain); menimpa file asli hanya dengan konfirmasi. Format JPG/PNG/WebP, kualitas JPG bisa diatur, orientasi EXIF dihormati, metadata dipertahankan kecuali Anda memilih menghapusnya.
 - **Optimasi** (ala JPEGmini): kecilkan JPEG tanpa mengubah tampilan dengan mencari kualitas terendah yang memenuhi target SSIM. Level Best/High/Medium, resize, metadata, JPEG progresif, lewati foto yang sudah terkompres, preset, laporan CSV, perbandingan Sebelum/Sesudah. Video dikompres dengan H.264/H.265.
 - **Konversi** foto dan video ke banyak format.
 - **PDF**: gabung, pisah, ekstrak/hapus/putar halaman, gambar ke PDF, PDF ke JPG/PNG, kompres PDF.
@@ -17,7 +18,7 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 Untuk pengguna biasa, tanpa Node.js dan tanpa Git:
 
 1. Buka halaman [Releases](https://github.com/absarzarfan/Bingkai/releases/latest).
-2. Unduh **Bingkai-Setup-2.3.0.exe** (installer) atau **Bingkai-2.3.0-portable.exe** (tanpa instalasi).
+2. Unduh **Bingkai-Setup-2.4.0.exe** (installer) atau **Bingkai-2.4.0-portable.exe** (tanpa instalasi).
 3. Jalankan file tersebut. Bila Windows SmartScreen muncul ("Windows protected your PC"), klik **More info** lalu **Run anyway**. Peringatan ini muncul karena aplikasi belum ditandatangani (code signing).
 
 ## Untuk developer
@@ -58,6 +59,7 @@ Tag `v*` di GitHub memicu build Windows dan rilis otomatis (`.github/workflows/b
 ## Catatan teknis
 
 - **Optimizer** dikalibrasi terhadap SSIMULACRA2 pada 43 gambar (Kodak + lainnya), metrik luma + kroma. Lihat `docs/CALIBRATION.md`; skrip kalibrasi ada di `scripts/calibrate/` untuk diulang dengan foto sendiri.
+- **Edit foto** menyimpan hanya daftar operasi kecil di atas foto asli (`src/core/editgeom.js`: putar/flip, luruskan, crop, penyesuaian; `editsvg.js`: objek gambar, semua dalam koordinat foto asli). Pratinjau digambar di canvas dari versi yang diperkecil; ekspor (`src/core/editexport.js`) memuat ulang foto asli dan menjalankan sharp pada resolusi penuh, lalu menempelkan lapisan gambar (SVG) di atasnya. Penulisan file hanya lewat main process (`edit:export`).
 - **LZ4 HC** (level 1–12) berjalan lewat `src/core/wasm/lz4.wasm`, dikompilasi dari pustaka lz4 resmi (`native/build.sh`, butuh clang + wasm-ld hanya bila ingin membangun ulang).
 - **Kompres PDF** bekerja tanpa Ghostscript: foto JPEG dan Flate dioptimasi, gambar besar diperkecil, gambar kembar digabung, stream dipadatkan, objek tak terpakai dibuang. Bila Ghostscript terpasang di PC, opsi tambahan muncul otomatis.
 
@@ -67,6 +69,7 @@ Tag `v*` di GitHub memicu build Windows dan rilis otomatis (`.github/workflows/b
 - Kompres PDF tidak men-subset font dan tidak mengubah gambar CMYK, 1-bit, atau berpalet.
 - Korpus kalibrasi beresolusi rendah (≤ 1 MP); foto kamera besar belum terwakili.
 - Tidak bisa menyimpan ke HEIC.
+- Edit foto: HEIC didekode tanpa EXIF-nya, jadi metadata tidak ikut ke hasil dan file HEIC hanya bisa disimpan sebagai salinan (JPG/PNG/WebP). Objek gambar tidak bisa dipilih atau dipindah setelah dibuat (hanya di-undo), dan kanvas edit belum punya zoom.
 
 ## Dokumentasi
 

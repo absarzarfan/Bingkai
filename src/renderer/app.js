@@ -57,6 +57,7 @@
       viewer.info = info;
       $('vKind').textContent = info.ext;
       $('imageTools').hidden = info.kind !== 'image';
+      $('btnEditThis').hidden = info.kind !== 'image';
       if (info.kind === 'image') {
         viewer.rot = 0; viewer.fit = true;
         img.onload = () => {
@@ -238,6 +239,7 @@
   $('btnRotR').addEventListener('click', () => rotate(90));
   $('btnInfo').addEventListener('click', toggleInfo);
   $('btnReveal').addEventListener('click', () => viewer.info && api.invoke('shell:showItem', viewer.info.path));
+  $('btnEditThis').addEventListener('click', () => { if (viewer.info && viewer.info.kind === 'image') window.Bingkai.edit.open(viewer.info.path); });
   $('btnToOptimize').addEventListener('click', () => { if (viewer.info) { window.Bingkai.optimize.add([viewer.info]); showView('optimize'); } });
   $('btnToConvert').addEventListener('click', () => { if (viewer.info) { addToQueue([viewer.info]); showView('convert'); } });
 
@@ -451,6 +453,7 @@
       case '0': if (isImg) resetFit(); break;
       case 'r': case 'R': if (isImg) rotate(90); break;
       case 'i': case 'I': toggleInfo(); break;
+      case 'e': case 'E': if (isImg) window.Bingkai.edit.open(viewer.info.path); break;
       case ' ': if (!isImg && e.target.tagName !== 'BUTTON') { e.preventDefault(); togglePlay(); } break;
       case 'f': case 'F': if (!isImg) toggleFull(); break;
       default: return;

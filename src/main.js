@@ -13,6 +13,7 @@ const { Store } = require('./core/store');
 const { WatchManager } = require('./core/watcher');
 const archive = require('./core/archive');
 const pdftools = require('./core/pdftools');
+const editexport = require('./core/editexport');
 
 let win = null;
 let store = null;
@@ -266,9 +267,48 @@ function registerIpc() {
     const info = await describe(file);
     if (info.kind === 'image') {
       const shown = await media.prepareImage(file);
-      return { ...info, url: fileUrl(shown), decoded: shown !== file };
+      // ?m= (waktu ubah) mencegah Chromium menampilkan gambar lama setelah file ditimpa oleh Edit Foto
+      return { ...info, url: `${fileUrl(shown)}?m=${Math.round(info.mtime)}`, decoded: shown !== file };
     }
     return { ...info, url: fileUrl(file) };
+  });
+  // ----- Edit Foto -----
+  // Pratinjau diperkecil untuk canvas; semua koordinat edit memakai ukuran foto asli (width/height).
+  const isPhoto = (f) => typeof f === 'string' && path.isAbsolute(f) && media.kindOf(f) === 'image' && fs.existsSync(f);
+  ipcMain.handle('edit:open', async (_e, file) => {
+    if (!isPhoto(file)) throw new Error('Bukan file foto yang bisa dibuka');
+    const info = await describe(file);
+    const pv = await media.prepareEditPreview(file);
+    const family = editexport.FORMATS[info.ext];
+    return {
+      ...info, url: fileUrl(pv.path), width: pv.width, height: pv.height, previewWidth: pv.previewWidth, previewHeight: pv.previewHeight,
+      alpha: pv.alpha, canOverwrite: !!family, defaultFormat: family || 'jpg',
+    };
+  });
+  // Penulisan file hanya lewat sini. Default: salinan "nama-edit.ext" yang tidak menimpa apa pun; "timpa" butuh konfirmasi dari main process.
+  ipcMain.handle('edit:export', async (_e, req) => {
+    try {
+      const { file, state, format, quality, strip, mode, labels = {} } = req || {};
+      if (!isPhoto(file)) throw new Error('File asal tidak ditemukan');
+      const fmt = editexport.FORMATS[String(format).toLowerCase()];
+      if (!fmt) throw new Error('Format keluaran tidak didukung');
+      let output;
+      if (mode === 'overwrite') {
+        if (editexport.FORMATS[media.extOf(file)] !== fmt) throw new Error('Menimpa file asli hanya bisa dengan format yang sama (JPG, PNG, atau WebP)');
+        const r = await dialog.showMessageBox(win, {
+          type: 'warning', buttons: [String(labels.yes || 'Overwrite'), String(labels.no || 'Cancel')], defaultId: 1, cancelId: 1, noLink: true,
+          title: String(labels.title || 'Bingkai'), message: String(labels.message || 'Overwrite the original file?'), detail: file,
+        });
+        if (r.response !== 0) return { ok: false, cancelled: true };
+        output = file;
+      } else {
+        output = editexport.copyName(file, fmt);
+      }
+      const res = await editexport.exportEdit({ input: file, output, state, format: fmt, quality: +quality || 90, strip: !!strip });
+      return { ok: true, ...res, name: path.basename(output), overwritten: mode === 'overwrite' };
+    } catch (err) {
+      return { ok: false, error: String(err.message || err) };
+    }
   });
   ipcMain.handle('media:probe', (_e, file) => media.probe(file));
   ipcMain.handle('thumb:get', (_e, file) => {

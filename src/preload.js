@@ -3,7 +3,7 @@ const { contextBridge, ipcRenderer, webUtils } = require('electron');
 
 const INVOKE = [
   'dialog:openFiles', 'dialog:openMixed', 'dialog:pickFolder', 'dialog:saveCsv',
-  'paths:expand', 'paths:stat', 'folder:siblings', 'viewer:prepare', 'media:probe', 'thumb:get',
+  'paths:expand', 'paths:stat', 'folder:siblings', 'viewer:prepare', 'edit:open', 'edit:export', 'media:probe', 'thumb:get',
   'convert:start', 'convert:cancel', 'optimize:start', 'optimize:cancel',
   'presets:list', 'presets:save', 'presets:delete', 'watch:list', 'watch:save', 'watch:remove',
   'archive:run', 'archive:cancel', 'pdf:info', 'pdf:engines', 'pdf:run', 'pdf:read', 'pdf:saveImage',

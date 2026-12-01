@@ -175,6 +175,37 @@ async function prepareImage(file) {
   return out;
 }
 
+// Ukuran foto setelah orientasi EXIF diterapkan (EXIF 5-8 menukar lebar dan tinggi).
+function orientedSize(meta) {
+  const swap = meta.orientation >= 5;
+  return { width: swap ? meta.height : meta.width, height: swap ? meta.width : meta.height };
+}
+
+// Pratinjau untuk Edit Foto: foto sudah diputar sesuai EXIF dan diperkecil agar canvas tetap ringan (12-50 MP aman).
+// Edit sendiri dihitung pada koordinat foto asli, jadi hanya `width`/`height` asli yang perlu diketahui renderer.
+async function prepareEditPreview(file, maxSide = 2560) {
+  const key = await cacheKey(file, `edit${maxSide}`);
+  const metaFile = path.join(ensureCache(), `${key}.json`);
+  try {
+    const m = JSON.parse(await fs.promises.readFile(metaFile, 'utf8'));
+    if (fs.existsSync(m.path)) return m;
+  } catch (_) { /* belum ada di cache */ }
+  const { img, cleanup } = await loadImage(file);
+  try {
+    const md = await img.metadata();
+    const { width, height } = orientedSize(md);
+    if (!width || !height) throw new Error('Ukuran foto tidak terbaca');
+    const alpha = !!md.hasAlpha;
+    const out = path.join(ensureCache(), `${key}.${alpha ? 'png' : 'jpg'}`);
+    let p = img.resize({ width: maxSide, height: maxSide, fit: 'inside', withoutEnlargement: true });
+    p = alpha ? p.png({ compressionLevel: 3 }) : p.jpeg({ quality: 90 });
+    const info = await p.toFile(out);
+    const res = { path: out, width, height, previewWidth: info.width, previewHeight: info.height, alpha };
+    await fs.promises.writeFile(metaFile, JSON.stringify(res));
+    return res;
+  } finally { await removeAll(cleanup); }
+}
+
 async function makeThumb(file) {
   const out = path.join(ensureCache(), `${await cacheKey(file, 'thumb')}.jpg`);
   if (fs.existsSync(out)) return out;
@@ -257,6 +288,6 @@ function uniqueOutput(dir, base, ext) {
 
 module.exports = {
   IMAGE_EXT, VIDEO_EXT, IMAGE_OUT, VIDEO_OUT, AUDIO_OUT, ffmpegPath,
-  extOf, kindOf, setCacheDir, probe, prepareImage, makeThumb,
+  extOf, kindOf, setCacheDir, probe, prepareImage, makeThumb, loadImage, removeAll, orientedSize, prepareEditPreview,
   convertImage, convertVideo, uniqueOutput,
 };
