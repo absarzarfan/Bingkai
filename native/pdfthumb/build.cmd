@@ -9,7 +9,7 @@ pushd "%~dp0"
 
 cl /nologo /std:c++20 /EHsc /O2 /MT /W3 /DUNICODE /D_UNICODE /DWIN32_LEAN_AND_MEAN /DNOMINMAX ^
   /guard:cf pdfthumb.cpp /LD /Fe:"%OUT%\pdfthumb.dll" /Fo:"%OUT%\\" ^
-  /link /DEF:pdfthumb.def /DYNAMICBASE /NXCOMPAT /GUARD:CF ole32.lib oleaut32.lib advapi32.lib shell32.lib shlwapi.lib windowsapp.lib
+  /link /DEF:pdfthumb.def /DYNAMICBASE /NXCOMPAT /GUARD:CF ole32.lib oleaut32.lib advapi32.lib shell32.lib shlwapi.lib gdi32.lib user32.lib windowsapp.lib
 if errorlevel 1 (popd & exit /b 1)
 
 cl /nologo /std:c++20 /EHsc /O2 /MT /W3 /DUNICODE /D_UNICODE /DNOMINMAX ^
