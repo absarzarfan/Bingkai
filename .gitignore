@@ -4,3 +4,5 @@ src/renderer/vendor/
 *.log
 .DS_Store
 reference/
+native/pdfthumb/out/
+build/pdfthumb.dll

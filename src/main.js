@@ -14,6 +14,7 @@ const { WatchManager } = require('./core/watcher');
 const archive = require('./core/archive');
 const pdftools = require('./core/pdftools');
 const editexport = require('./core/editexport');
+const { PdfThumb } = require('./core/pdfthumb');
 
 let win = null;
 let store = null;
@@ -430,6 +431,23 @@ function registerIpc() {
     return out;
   });
 
+  // Thumbnail PDF di Explorer: status dibaca dari registry (sumber kebenaran), bukan dari flag tersimpan.
+  const pdfThumb = new PdfThumb({
+    sourceDll: [path.join(process.resourcesPath || '', 'pdfthumb.dll'), path.join(__dirname, '..', 'build', 'pdfthumb.dll')].find((f) => fs.existsSync(f)),
+    version: app.getVersion(),
+  });
+  let pdfThumbBusy = false;
+  ipcMain.handle('pdfthumb:status', () => pdfThumb.status());
+  ipcMain.handle('pdfthumb:set', async (_e, enable) => {
+    if (pdfThumbBusy) return { ok: false, error: 'Sedang diproses', ...(await pdfThumb.status()) };
+    pdfThumbBusy = true;
+    try {
+      if (enable) await pdfThumb.enable(); else await pdfThumb.disable();
+      return { ok: true, ...(await pdfThumb.status()) };
+    } catch (e) {
+      return { ok: false, error: e.message, ...(await pdfThumb.status()) };
+    } finally { pdfThumbBusy = false; }
+  });
   ipcMain.handle('shell:showItem', (_e, p) => shell.showItemInFolder(p));
   ipcMain.handle('shell:openPath', (_e, p) => shell.openPath(p));
 }

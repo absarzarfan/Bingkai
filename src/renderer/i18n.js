@@ -162,6 +162,10 @@ window.I18N = {
     // Pengaturan
     'settings.title': 'Pengaturan', 'settings.language': 'Bahasa', 'settings.languageDesc': 'Bahasa tampilan aplikasi.', 'settings.theme': 'Tema', 'settings.themeDesc': 'Mengikuti gaya Windows 10, tersedia gelap dan terang.',
     'settings.about': 'Tentang', 'settings.aboutLibs': 'Dibangun dengan:',
+    'settings.pdfThumb': 'Thumbnail PDF di Explorer', 'settings.pdfThumbDesc': 'Menampilkan halaman pertama PDF sebagai ikon di File Explorer. Berlaku untuk akun Windows ini saja, tanpa hak admin.',
+    'settings.pdfThumbOn': 'Aktif. Thumbnail baru muncul untuk folder yang dibuka berikutnya; bila ikon lama masih tampil, segarkan folder atau mulai ulang Explorer.',
+    'settings.pdfThumbOff': 'Nonaktif.', 'settings.pdfThumbUnavailable': 'Tidak tersedia: komponen thumbnail tidak ada di versi ini (mis. dijalankan dari kode sumber).', 'settings.pdfThumbUnsupported': 'Hanya tersedia di Windows 64-bit.',
+    'settings.pdfThumbFail': 'Gagal: {err}',
     'settings.dark': 'Gelap', 'settings.light': 'Terang', 'settings.supported': 'Format yang didukung', 'settings.openable': 'Bisa dibuka:', 'settings.convertible': 'Bisa dikonversi ke:', 'settings.shortcuts': 'Pintasan keyboard',
     'keys.nav': 'File sebelumnya / berikutnya', 'keys.open': 'Buka file', 'keys.zoom': 'Perbesar, perkecil, paskan', 'keys.rotate': 'Putar foto', 'keys.play': 'Putar / jeda video', 'keys.info': 'Info file',
   },
@@ -321,6 +325,10 @@ window.I18N = {
 
     'settings.title': 'Settings', 'settings.language': 'Language', 'settings.languageDesc': 'Display language of the app.', 'settings.theme': 'Theme', 'settings.themeDesc': 'Windows 10 style, dark or light.',
     'settings.about': 'About', 'settings.aboutLibs': 'Built with:',
+    'settings.pdfThumb': 'PDF thumbnails in Explorer', 'settings.pdfThumbDesc': 'Shows the first page of a PDF as the icon in File Explorer. Applies to this Windows account only, no admin rights needed.',
+    'settings.pdfThumbOn': 'On. Thumbnails appear for folders opened from now on; if old icons remain, refresh the folder or restart Explorer.',
+    'settings.pdfThumbOff': 'Off.', 'settings.pdfThumbUnavailable': 'Unavailable: the thumbnail component is not part of this build (e.g. running from source).', 'settings.pdfThumbUnsupported': 'Only available on 64-bit Windows.',
+    'settings.pdfThumbFail': 'Failed: {err}',
     'settings.dark': 'Dark', 'settings.light': 'Light', 'settings.supported': 'Supported formats', 'settings.openable': 'Can open:', 'settings.convertible': 'Can convert to:', 'settings.shortcuts': 'Keyboard shortcuts',
     'keys.nav': 'Previous / next file', 'keys.open': 'Open file', 'keys.zoom': 'Zoom in, zoom out, fit', 'keys.rotate': 'Rotate photo', 'keys.play': 'Play / pause video', 'keys.info': 'File info',
   },
