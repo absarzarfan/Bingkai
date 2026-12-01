@@ -1,0 +1,61 @@
+name: pdfthumb
+# Hanya mengompilasi dan menguji DLL thumbnail PDF, lalu mengunggahnya sebagai artifact.
+# Tidak ada rilis. Dipicu push ke branch fitur dan manual.
+on:
+  push:
+    branches: [feat/pdf-thumbnail]
+    paths:
+      - 'native/pdfthumb/**'
+      - '.github/workflows/pdfthumb.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan MSVC x64
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VSROOT=%%i
+          if not defined VSROOT (echo MSVC tidak ditemukan & exit /b 1)
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          where cl
+          cl 2>&1 | findstr /i "version"
+          set > "%RUNNER_TEMP%\vsenv.txt"
+
+      - name: Bangun DLL dan program uji
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VSROOT=%%i
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          call native\pdfthumb\build.cmd "%GITHUB_WORKSPACE%\native\pdfthumb\out"
+
+      - name: Uji (render, PDF rusak, registrasi HKCU)
+        shell: cmd
+        run: native\pdfthumb\out\pdfthumb_test.exe "%GITHUB_WORKSPACE%\native\pdfthumb\out\pdfthumb.dll"
+
+      - name: Periksa ekspor dan dependensi
+        shell: cmd
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VSROOT=%%i
+          call "%VSROOT%\VC\Auxiliary\Build\vcvars64.bat" || exit /b 1
+          dumpbin /exports native\pdfthumb\out\pdfthumb.dll
+          dumpbin /dependents native\pdfthumb\out\pdfthumb.dll
+          dumpbin /headers native\pdfthumb\out\pdfthumb.dll | findstr /i "machine"
+
+      - name: Hash
+        shell: pwsh
+        run: Get-FileHash native/pdfthumb/out/pdfthumb.dll -Algorithm SHA256 | Format-List
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdfthumb-x64
+          path: |
+            native/pdfthumb/out/pdfthumb.dll
+          if-no-files-found: error
+          retention-days: 14
