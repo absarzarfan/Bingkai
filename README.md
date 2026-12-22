@@ -19,7 +19,7 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 Untuk pengguna biasa, tanpa Node.js dan tanpa Git:
 
 1. Buka halaman [Releases](https://github.com/absarzarfan/Bingkai/releases/latest).
-2. Unduh **Bingkai-Setup-2.5.0.exe** (installer) atau **Bingkai-2.5.0-portable.exe** (tanpa instalasi).
+2. Unduh **Bingkai-Setup-2.5.1.exe** (installer) atau **Bingkai-2.5.1-portable.exe** (tanpa instalasi).
 3. Jalankan file tersebut. Bila Windows SmartScreen muncul ("Windows protected your PC"), klik **More info** lalu **Run anyway**. Peringatan ini muncul karena aplikasi belum ditandatangani (code signing).
 
 ## Untuk developer
@@ -45,6 +45,7 @@ Di Linux/macOS: `scripts/setup.sh`. Folder `reference/` hanya untuk dibaca dan t
 | `Cannot create symbolic link` saat `npm run dist` | Aktifkan **Developer Mode** di Windows (Settings > For developers), atau jalankan PowerShell sebagai Administrator. |
 | `ffmpeg-static` atau `electron-winstaller` tidak terpasang / install script diblokir | Setujui install script: `npm approve-scripts` (atau tambahkan ke `allowScripts` di `package.json`, sudah terisi untuk kedua paket ini), lalu `npm install` ulang. |
 | `npm audit` menampilkan peringatan | Abaikan, jangan pakai `npm audit fix --force` karena dapat merusak versi Electron/sharp. |
+| Portable 2.5.0: "PDF ke gambar" gagal (`Failed to fetch dynamically imported module`) | Terjadi setelah exe portable dijalankan lagi saat Bingkai masih terbuka. Pakai 2.5.1 atau lebih baru. |
 | Aplikasi tidak mau terbuka kedua kali | Bingkai hanya mengizinkan satu jendela; jendela yang sudah ada akan dibawa ke depan. |
 
 ## Perintah
