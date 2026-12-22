@@ -31,3 +31,18 @@ test('folder -> .tar.lz4 -> extract', async () => {
   (function walk(p) { for (const e of fs.readdirSync(p, { withFileTypes: true })) e.isDirectory() ? walk(path.join(p, e.name)) : found.push(e.name); })(d.output);
   assert.deepStrictEqual(found.sort(), ['x.txt', 'y.txt']);
 });
+
+// Stream baca tidak boleh mengalir sebelum dekoder siap: data yang tiba selagi folder tujuan dibuat akan hilang.
+test('extract .tar.lz4 tetap utuh walau pembuatan folder tujuan lambat', async (t) => {
+  const dir = path.join(tmp, 'lambat');
+  fs.mkdirSync(dir);
+  fs.writeFileSync(path.join(dir, 'z.txt'), 'z'.repeat(10000));
+  const c = await compress([dir], { outDir: path.join(tmp, 'o5') });
+  const mkdir = fs.promises.mkdir;
+  t.mock.method(fs.promises, 'mkdir', async (...args) => {
+    await new Promise((r) => setTimeout(r, 100));
+    return mkdir(...args);
+  });
+  const d = await decompress(c.output, { outDir: path.join(tmp, 'o6') });
+  assert.strictEqual(fs.readFileSync(path.join(d.output, 'z.txt'), 'utf8').length, 10000);
+});
