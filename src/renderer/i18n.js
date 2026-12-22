@@ -162,6 +162,11 @@ window.I18N = {
     // Pengaturan
     'settings.title': 'Pengaturan', 'settings.language': 'Bahasa', 'settings.languageDesc': 'Bahasa tampilan aplikasi.', 'settings.theme': 'Tema', 'settings.themeDesc': 'Mengikuti gaya Windows 10, tersedia gelap dan terang.',
     'settings.about': 'Tentang', 'settings.aboutLibs': 'Dibangun dengan:',
+    'update.check': 'Periksa pembaruan', 'update.open': 'Buka halaman Releases', 'update.checking': 'Memeriksa...',
+    'update.latest': 'Sudah terbaru.', 'update.available': 'Versi {version} tersedia.',
+    'update.offline': 'Tidak bisa terhubung ke GitHub. Periksa koneksi internet, lalu coba lagi.',
+    'update.ratelimit': 'Batas permintaan GitHub tercapai. Coba lagi sekitar satu jam lagi.',
+    'update.error': 'GitHub tidak memberi jawaban yang bisa dibaca. Coba lagi nanti.',
     'settings.pdfThumb': 'Thumbnail PDF di Explorer', 'settings.pdfThumbDesc': 'Menampilkan halaman pertama PDF sebagai ikon di File Explorer. Berlaku untuk akun Windows ini saja, tanpa hak admin.',
     'settings.pdfThumbOn': 'Aktif. Thumbnail baru muncul untuk folder yang dibuka berikutnya; bila ikon lama masih tampil, segarkan folder atau mulai ulang Explorer.',
     'settings.pdfThumbOff': 'Nonaktif.', 'settings.pdfThumbUnavailable': 'Tidak tersedia: komponen thumbnail tidak ada di versi ini (mis. dijalankan dari kode sumber).', 'settings.pdfThumbUnsupported': 'Hanya tersedia di Windows 64-bit.',
@@ -325,6 +330,11 @@ window.I18N = {
 
     'settings.title': 'Settings', 'settings.language': 'Language', 'settings.languageDesc': 'Display language of the app.', 'settings.theme': 'Theme', 'settings.themeDesc': 'Windows 10 style, dark or light.',
     'settings.about': 'About', 'settings.aboutLibs': 'Built with:',
+    'update.check': 'Check for updates', 'update.open': 'Open Releases page', 'update.checking': 'Checking...',
+    'update.latest': 'You are up to date.', 'update.available': 'Version {version} is available.',
+    'update.offline': 'Could not reach GitHub. Check your internet connection, then try again.',
+    'update.ratelimit': 'GitHub request limit reached. Try again in about an hour.',
+    'update.error': 'GitHub did not return a readable answer. Try again later.',
     'settings.pdfThumb': 'PDF thumbnails in Explorer', 'settings.pdfThumbDesc': 'Shows the first page of a PDF as the icon in File Explorer. Applies to this Windows account only, no admin rights needed.',
     'settings.pdfThumbOn': 'On. Thumbnails appear for folders opened from now on; if old icons remain, refresh the folder or restart Explorer.',
     'settings.pdfThumbOff': 'Off.', 'settings.pdfThumbUnavailable': 'Unavailable: the thumbnail component is not part of this build (e.g. running from source).', 'settings.pdfThumbUnsupported': 'Only available on 64-bit Windows.',

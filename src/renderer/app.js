@@ -482,8 +482,27 @@
     $('appVersion').textContent = `v${appInfo.version}`;
     $('supIn').textContent = [...appInfo.imageIn, ...appInfo.videoIn].join(', ').toUpperCase();
     initPdfThumb();
+    initUpdateCheck();
     $('supOut').textContent = [...appInfo.imageOut, ...appInfo.videoOut, ...appInfo.audioOut].join(', ').toUpperCase();
   });
+
+  // Periksa pembaruan: hanya saat diklik.
+  function initUpdateCheck() {
+    const check = $('updateCheck'), open = $('updateOpen'), note = $('updateNote');
+    let result = null;
+    const render = () => {
+      note.textContent = !result ? '' : t(result.status === 'update' ? 'update.available' : `update.${result.status}`, { version: result.latest });
+      open.hidden = !result || result.status !== 'update';
+    };
+    check.addEventListener('click', async () => {
+      check.disabled = true;
+      result = { status: 'checking' }; render();
+      try { result = await api.invoke('update:check'); } catch (_) { result = { status: 'error' }; }
+      check.disabled = false; render();
+    });
+    open.addEventListener('click', () => api.invoke('update:openReleases'));
+    window.Bingkai.onLang(render);
+  }
 
   // Saklar thumbnail PDF di Explorer. Status berasal dari registry lewat main process.
   async function initPdfThumb() {

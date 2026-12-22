@@ -8,6 +8,7 @@ const INVOKE = [
   'presets:list', 'presets:save', 'presets:delete', 'watch:list', 'watch:save', 'watch:remove',
   'archive:run', 'archive:cancel', 'pdf:info', 'pdf:engines', 'pdf:run', 'pdf:read', 'pdf:saveImage',
   'shell:showItem', 'shell:openPath', 'app:initialFile', 'app:info', 'pdfthumb:status', 'pdfthumb:set',
+  'update:check', 'update:openReleases',
 ];
 const EVENTS = ['convert:progress', 'optimize:progress', 'archive:progress', 'watch:event', 'open-file'];
 
