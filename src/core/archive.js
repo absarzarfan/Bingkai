@@ -75,10 +75,17 @@ async function decompress(file, { outDir, onProgress, signal } = {}) {
   await fs.promises.mkdir(dir, { recursive: true });
   const isTar = /\.tar\.lz4$/i.test(file);
   const total = (await fs.promises.stat(file)).size;
-  const input = fs.createReadStream(file, { highWaterMark: 1 << 20 });
-  let read = 0;
-  input.on('data', (c) => { read += c.length; if (onProgress) onProgress(Math.min(99, (read / total) * 100)); });
-  const dec = lz4.decode(input);
+  // Stream dibuat saat dekoder mulai membaca. Listener 'data' membuatnya mengalir lebih dulu, sehingga data hilang
+  // selagi menunggu mkdir (arsip .tar.lz4 sesekali dilaporkan kosong).
+  async function* input() {
+    let read = 0;
+    for await (const c of fs.createReadStream(file, { highWaterMark: 1 << 20 })) {
+      read += c.length;
+      if (onProgress) onProgress(Math.min(99, (read / total) * 100));
+      yield c;
+    }
+  }
+  const dec = lz4.decode(input());
   const t0 = nowMs();
   let bytes = 0, output;
 
