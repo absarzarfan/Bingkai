@@ -1,6 +1,6 @@
 # Bingkai
 
-Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, video, PDF, serta arsip. Membuka HEIC/HEVC tanpa "HEVC Video Extensions" berbayar. Semua diproses lokal, tidak ada unggahan ke internet.
+Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, video, PDF, serta arsip. Membuka HEIC/HEVC tanpa "HEVC Video Extensions" berbayar. Semua diproses lokal, tidak ada unggahan ke internet (lihat [Privasi](#privasi)).
 
 ## Fitur
 
@@ -12,6 +12,7 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 - **Arsip**: kompres/ekstrak `.lz4` dan `.tar.lz4` (kompatibel dengan CLI `lz4`).
 - **Thumbnail PDF di Explorer** (opsional): halaman pertama PDF tampil sebagai ikon di File Explorer. Dipilih saat install atau lewat saklar di Pengaturan, per-pengguna tanpa hak admin. Lihat `docs/PDF-THUMBNAIL.md`.
 - **Otomasi**: watch folder yang mengoptimalkan foto/video baru secara otomatis.
+- **Periksa pembaruan** (Pengaturan > Tentang): hanya saat diklik; memberi tahu bila ada versi baru dan membuka halaman Releases. Tidak mengunduh atau memasang apa pun sendiri.
 - Tema gelap/terang bergaya Windows 10, bahasa Indonesia dan English.
 
 ## Cara install (mudah)
@@ -19,8 +20,16 @@ Aplikasi desktop Windows untuk membuka, mengoptimalkan, dan mengonversi foto, vi
 Untuk pengguna biasa, tanpa Node.js dan tanpa Git:
 
 1. Buka halaman [Releases](https://github.com/absarzarfan/Bingkai/releases/latest).
-2. Unduh **Bingkai-Setup-2.5.1.exe** (installer) atau **Bingkai-2.5.1-portable.exe** (tanpa instalasi).
+2. Unduh **Bingkai-Setup-2.6.0.exe** (installer) atau **Bingkai-2.6.0-portable.exe** (tanpa instalasi).
 3. Jalankan file tersebut. Bila Windows SmartScreen muncul ("Windows protected your PC"), klik **More info** lalu **Run anyway**. Peringatan ini muncul karena aplikasi belum ditandatangani (code signing).
+
+**Memperbarui:** tutup Bingkai, lalu jalankan Setup versi baru. Versi lama diperbarui di tempat, tidak perlu uninstall, dan pengaturan tetap ada.
+
+**Menghapus:** Settings > Apps & features > Bingkai > Uninstall. Registrasi thumbnail PDF ikut dibersihkan. Versi portable cukup dihapus filenya; matikan dulu saklar thumbnail PDF bila pernah diaktifkan.
+
+## Privasi
+
+Bingkai tidak mengirim file atau data pemakaian ke mana pun, dan tidak memeriksa pembaruan secara otomatis. Satu-satunya akses internet dari fitur aplikasi: saat tombol **Periksa pembaruan** diklik, dikirim satu permintaan ke `api.github.com` untuk membaca nomor rilis terbaru. GitHub menerima alamat IP Anda seperti pada kunjungan web biasa. Tombol **Buka halaman Releases** membuka browser Anda.
 
 ## Untuk developer
 
@@ -67,7 +76,7 @@ Tag `v*` di GitHub memicu build Windows dan rilis otomatis (`.github/workflows/b
 
 ## Batasan
 
-- Belum diuji di Windows (Open with, installer). Jalur Ghostscript belum diuji karena tidak tersedia di lingkungan pengembangan.
+- Belum diuji di Windows: Open with / asosiasi file, dan halaman wizard installer (upgrade dan uninstall diuji dalam mode senyap). Jalur Ghostscript belum diuji karena tidak tersedia di lingkungan pengembangan.
 - Kompres PDF tidak men-subset font dan tidak mengubah gambar CMYK, 1-bit, atau berpalet.
 - Korpus kalibrasi beresolusi rendah (≤ 1 MP); foto kamera besar belum terwakili.
 - Tidak bisa menyimpan ke HEIC.

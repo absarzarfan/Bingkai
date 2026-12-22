@@ -1,5 +1,5 @@
 'use strict';
-const { app, BrowserWindow, ipcMain, dialog, shell, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, dialog, shell, Menu, net } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -15,6 +15,7 @@ const archive = require('./core/archive');
 const pdftools = require('./core/pdftools');
 const editexport = require('./core/editexport');
 const { PdfThumb } = require('./core/pdfthumb');
+const { checkForUpdate, RELEASES_URL } = require('./core/update');
 
 let win = null;
 let store = null;
@@ -130,7 +131,7 @@ function createSplash() {
   splash.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   splash.webContents.on('will-navigate', (e) => e.preventDefault());
   splash.on('closed', () => { splash = null; });
-  splash.loadFile(path.join(__dirname, 'renderer', 'splash.html')).catch(() => {});
+  splash.loadFile(path.join(__dirname, 'renderer', 'splash.html'), { query: { v: app.getVersion() } }).catch(() => {});
 }
 
 function closeSplash() {
@@ -211,6 +212,10 @@ function registerIpc() {
     imageOut: media.IMAGE_OUT, videoOut: media.VIDEO_OUT, audioOut: media.AUDIO_OUT,
     levels: Object.keys(LEVELS),
   }));
+
+  // Hanya atas klik tombol di Pengaturan; tidak ada pemeriksaan otomatis. URL Releases tetap, bukan dari renderer/API.
+  ipcMain.handle('update:check', () => checkForUpdate({ current: app.getVersion(), fetchFn: (url, opts) => net.fetch(url, opts) }));
+  ipcMain.handle('update:openReleases', () => shell.openExternal(RELEASES_URL));
 
   ipcMain.handle('dialog:openFiles', async (_e, { multi = false, filter = 'media' } = {}) => {
     const r = await dialog.showOpenDialog(win, { properties: multi ? ['openFile', 'multiSelections'] : ['openFile'], filters: FILTERS[filter] || FILTERS.media });

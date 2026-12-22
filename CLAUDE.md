@@ -13,6 +13,9 @@ Aplikasi desktop Windows (Electron) : viewer HEIC/HEVC, optimizer foto/video ala
 - `src/core/wasm/lz4.wasm` hasil `native/build.sh` (di-commit); `src/core/pdfcompress.js` kompres PDF; `scripts/calibrate/` kalibrasi optimizer
 - Thumbnail PDF di Explorer: `native/pdfthumb/` (DLL COM x64, hanya dibangun di CI karena butuh MSVC), `src/core/pdfthumb.js` (salin DLL ke `%LOCALAPPDATA%\Bingkai\pdfthumb\pdfthumb-<versi>.dll` + regsvr32, status dari registry), `build/installer.nsh` (opsi NSIS). IPC: `pdfthumb:status`, `pdfthumb:set`. regsvr32 wajib ditunggu dan exit code-nya diperiksa. Detail: docs/PDF-THUMBNAIL.md.
 - `src/renderer/splash.html|css|js` splash screen (dibuka `createSplash()` di main.js, ditutup `revealMainWindow()` setelah ready-to-show, min. ~900 ms)
+- Periksa pembaruan: `src/core/update.js` (semver + satu permintaan ke API GitHub, `fetch` disuntikkan). IPC `update:check`, `update:openReleases` (URL tetap di main). Hanya manual, jangan dipanggil saat startup.
+- Versi di splash dikirim lewat query `?v=` dari `app.getVersion()`; jangan menulis nomor versi di HTML.
+- Jangan ubah `build.appId` atau `nsis.perMachine`: Setup baru tidak lagi memperbarui di tempat.
 - `src/renderer/*` UI; CSP ketat: tanpa inline style/script, gunakan class CSS
 - `src/renderer/vendor/` dihasilkan `scripts/vendor.js`, jangan di-commit
 
@@ -20,7 +23,7 @@ Aplikasi desktop Windows (Electron) : viewer HEIC/HEVC, optimizer foto/video ala
 - Folder `reference/` hanya bacaan. Jangan salin kode GPL/AGPL (CLI lz4, Ghostscript, poppler). Perbarui THIRD_PARTY_NOTICES.md bila menambah dependensi.
 - Teks UI lewat `src/renderer/i18n.js` (id + en).
 - Jalankan `npm test` sebelum commit.
-- Belum diuji di Windows: Open with / file association, installer (termasuk halaman opsi thumbnail PDF).
+- Belum diuji di Windows: Open with / file association, halaman wizard installer (termasuk opsi thumbnail PDF).
 
 - Animasi wajib menghormati `prefers-reduced-motion`.
 - Edit Foto: urutan operasi sharp bukan urutan panggilan. flop berjalan sebelum rotate, rotate sebelum extract, dan composite SEBELUM linear/recomb. `test/editexport.test.js` (penanda piksel untuk 8 orientasi x sudut luruskan) menjaga ini; jalankan setelah menyentuh `exportPlan` atau `editexport.js`.

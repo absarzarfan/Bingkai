@@ -457,5 +457,6 @@ kbd { box-shadow: 0 1px 0 var(--border-strong); transition: transform 120ms var(
 
 /* Kartu Tentang (v2.3) */
 .about-card p { display: flex; align-items: center; gap: 8px; }
+.about-update { display: flex; flex-wrap: wrap; gap: 8px; }
 .about-credit { color: var(--accent-text); font-weight: 600; }
 .about-card .chip { text-transform: none; letter-spacing: 0; }
