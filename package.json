@@ -1,7 +1,7 @@
 {
   "name": "bingkai",
   "productName": "Bingkai",
-  "version": "2.5.0",
+  "version": "2.5.1",
   "description": "Bingkai: penampil, optimizer, konverter foto/video, alat PDF, dan arsip LZ4 untuk Windows.",
   "main": "src/main.js",
   "author": "Software Team",
@@ -10,7 +10,9 @@
     "postinstall": "node scripts/vendor.js",
     "start": "electron .",
     "test": "node --test \"test/*.test.js\"",
+    "predist": "node scripts/vendor.js",
     "dist": "electron-builder --win nsis portable --publish never",
+    "predist:dir": "node scripts/vendor.js",
     "dist:dir": "electron-builder --win dir"
   },
   "dependencies": {
@@ -104,7 +106,8 @@
       }
     ],
     "portable": {
-      "artifactName": "Bingkai-${version}-portable.exe"
+      "artifactName": "Bingkai-${version}-portable.exe",
+      "unpackDirName": true
     }
   },
   "repository": {
